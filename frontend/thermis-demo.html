@@ -611,6 +611,8 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   function card(s, i) {
     const label = severity[s.severity] || "Informasi";
     const clause = clauses.find(c => c.clause_id === s.clause_id);
+    const title = s.title?.trim() || (clause ? heading(clause) : s.clause_id);
+    const topic = s.topic?.trim() || sources[s.source] || s.source;
     const edit = changing === s.id;
     const stale = phase === "stale";
     const decided = s.status !== "pending";
@@ -620,9 +622,9 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const reply = replies.get(s.id);
     return `<article class="s-card${selected === s.id ? " is-focused" : ""}${stale ? " is-stale" : applied(s) ? " is-accepted" : s.status === "rejected" ? " is-rejected" : ""}" data-suggestion="${esc(s.id)}" tabindex="0">
       <div class="s-top"><span class="s-num">${String(i+1).padStart(2,"0")}</span><span class="sev sev-${label.toLowerCase()}"><i aria-hidden="true"></i>${label}</span>
-        <span class="s-rule">${esc(s.rule_id)} · ${esc(sources[s.source] ?? s.source)}</span></div>
-      <h3 class="s-title">${esc(clause ? heading(clause) : s.clause_id)}</h3>
-      ${s.uncertain && s.source !== "hybrid" ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
+        <span class="s-rule">${esc(s.rule_id)} · ${esc(topic)}</span></div>
+      <h3 class="s-title">${esc(title)}</h3>
+      ${manual && topic !== sources.hybrid ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
       <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(reason)}</p>
       ${stale ? '<div class="s-status stale"><span class="st-ico" aria-hidden="true">!</span>Kedaluwarsa · Berkas telah diganti.</div>' :
         applied(s) ? '<div class="s-status ok"><span class="st-ico" aria-hidden="true">✓</span><span>Diterapkan di draf kerja <span class="muted">· Dokumen asli tidak berubah</span></span></div>' :
@@ -633,7 +635,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       </div>
       ${reply ? `<div class="s-detail"><div class="detail-row">${esc(reply.answer)}</div>
         ${reply.revised_text ? `<div class="detail-row"><strong>Alternatif · tinjau lewat Edit</strong>${esc(reply.revised_text)}</div>` : ""}</div>` : ""}
-      <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button>' :
+      <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button><button class="btn ghost sm" data-action="undo">Urungkan</button>' :
         `<button class="btn primary sm" data-action="accept">Terima</button>
         <button class="btn ghost sm" data-action="edit">Edit</button>
         <button class="btn quiet sm" data-action="alternative">Minta alternatif</button>
@@ -829,7 +831,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       renderCards();
     } else if (action === "why" || action === "alternative") {
       ask(s, action);
-    } else if (action === "reject") {
+    } else if (action === "reject" || action === "undo") {
       decide(s, action, null);
     } else {
       approval = {s, action};
@@ -889,6 +891,10 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       if (suggestion?.id !== s.id || !entry) throw new Error("Respons keputusan tidak lengkap. Periksa sesi.");
       if (!applied(s) && applied(suggestion)) s.appliedOrder = audit.length;
       Object.assign(s, suggestion);
+      if (action === "undo") {
+        delete s.final_text;
+        delete s.appliedOrder;
+      }
       replies.delete(s.id);
       changing = null;
       audit.push(entry);

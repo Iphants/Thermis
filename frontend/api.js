@@ -67,7 +67,7 @@ const api = (() => {
   async function decide(sessionId, id, action, edited_text) {
     const response = await request(session(sessionId) + "/suggestions/" + encodeURIComponent(id) + "/decision", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({action, edited_text, actor:"legal_officer"})
+      body:JSON.stringify(action === "undo" ? {action} : {action, edited_text, actor:"legal_officer"})
     });
     return response.json();
   }
