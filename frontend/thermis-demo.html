@@ -335,8 +335,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important}
 }
  .toolbar-actions{margin-left:auto}
-#contract{max-width:55vw; font:inherit}
-#contract::file-selector-button{cursor:pointer; font:inherit; margin-right:10px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper-bright); color:var(--ink)}
+#fileName{max-width:35vw}
 #notice{margin:0 18px 8px; max-height:70px; overflow:auto; flex:none}
 .clause p{white-space:pre-wrap}
 .clause.whole{background:var(--med-bg)}
@@ -373,8 +372,10 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
 
         <div class="canvas-toolbar">
           <div class="file-meta">
-            <label class="file-badge" for="contract">DOCX</label>
-            <input type="file" id="contract" accept=".docx" aria-describedby="sizeLimit">
+            <span class="file-badge">DOCX</span>
+            <input type="file" id="contract" accept=".docx" hidden>
+            <button type="button" class="btn ghost sm" id="pickFile" aria-describedby="fileName sizeLimit">Pilih berkas</button>
+            <span class="file-name" id="fileName" aria-live="polite">Belum ada berkas</span>
             <span class="file-sub" id="sizeLimit">Maks. 10 MB</span>
           </div>
           <div class="toolbar-actions">
@@ -471,6 +472,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const severity = {high:"Tinggi", medium:"Sedang", low:"Rendah", info:"Informasi"};
+  const sources = {deterministic:"Cek aturan", hybrid:"Perlu cek manual", llm:"Analisis AI"};
   const statuses = {pending:"Menunggu", accepted:"Diterima", edited:"Diedit", rejected:"Ditolak"};
   const modes = {local:"Diproses lokal", api_redacted:"Dikirim ke API setelah disamarkan"};
   const applied = s => ["accepted","edited"].includes(s.status);
@@ -478,6 +480,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   let phase = "empty", session, selected, changing, approval, busy = false;
   const clauses = [], suggestions = [], audit = [];
   const file = $("contract");
+  $("pickFile").onclick = () => file.click();
   const modal = $("approval");
   const active = () => ["running","done"].includes(phase) && session;
 
@@ -485,6 +488,8 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const running = phase === "running";
     const count = suggestions.length;
     file.disabled = running || busy;
+    $("pickFile").disabled = file.disabled;
+    $("fileName").textContent = file.files[0]?.name || "Belum ada berkas";
     $("btnRun").disabled = running || busy || !file.files.length;
     $("btnRun").textContent = running ? "Review berjalan…" : "Mulai review";
     $("btnLog").disabled = !audit.length;
@@ -535,7 +540,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const decided = s.status !== "pending";
     return `<article class="s-card${selected === s.id ? " is-focused" : ""}${applied(s) ? " is-accepted" : s.status === "rejected" ? " is-rejected" : ""}" data-suggestion="${esc(s.id)}" tabindex="0">
       <div class="s-top"><span class="s-num">${i+1}</span><span class="sev sev-${label.toLowerCase()}">${label}</span>
-        <span class="s-rule">${esc(s.rule_id)} · ${esc(s.source)}</span></div>
+        <span class="s-rule">${esc(s.rule_id)} · ${esc(sources[s.source] ?? s.source)}</span></div>
       <h3 class="s-title">${esc(clause ? heading(clause) : s.clause_id)}</h3>
       ${s.uncertain ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
       <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(s.reason)}</p>
