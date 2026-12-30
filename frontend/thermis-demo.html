@@ -21,8 +21,8 @@
   --med:#7d5b16; --med-bg:#f5e9cd; --med-line:#dfc890;
   --ok:#235c42; --ok-bg:#dcebe1; --ok-line:#a8c6b5;
   --stale:#66572e; --stale-bg:#f1ead7;
-  --display:"Instrument Serif", Georgia, "Times New Roman", serif;
-  --sans:"DM Sans", "Segoe UI", Tahoma, sans-serif;
+  --display:Georgia, "Times New Roman", serif;
+  --sans:"Segoe UI", Tahoma, sans-serif;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --radius-xl:22px; --radius-lg:16px; --radius-md:12px; --radius-sm:9px;
   --shadow-window:0 34px 80px -32px rgba(12,30,26,.36), 0 2px 3px rgba(12,30,26,.06), 0 0 0 1px rgba(12,30,26,.05);
@@ -533,23 +533,45 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     doc.scrollTop = top;
   }
 
+  const sentences = new Intl.Segmenter("id", {granularity:"sentence"});
+  function originalSentence(text, quote) {
+    const start = quote ? text.indexOf(quote) : -1;
+    if (start < 0) return "";
+    const parts = sentences.segment(text);
+    const first = parts.containing(start);
+    const last = parts.containing(start + quote.length - 1);
+    return text.slice(first.index, last.index + last.segment.length).trim();
+  }
+
+  const replies = new Map();
   function card(s, i) {
     const label = severity[s.severity] || "Informasi";
     const clause = clauses.find(c => c.clause_id === s.clause_id);
     const edit = changing === s.id;
     const decided = s.status !== "pending";
+    const original = originalSentence(clause?.text || "", s.quote);
+    const manual = s.uncertain || s.source === "hybrid";
+    const reason = manual ? s.reason.replace(/^Perlu cek manual\s*[:.-]?\s*/i, "") : s.reason;
+    const reply = replies.get(s.id);
     return `<article class="s-card${selected === s.id ? " is-focused" : ""}${applied(s) ? " is-accepted" : s.status === "rejected" ? " is-rejected" : ""}" data-suggestion="${esc(s.id)}" tabindex="0">
-      <div class="s-top"><span class="s-num">${i+1}</span><span class="sev sev-${label.toLowerCase()}">${label}</span>
+      <div class="s-top"><span class="s-num">${String(i+1).padStart(2,"0")}</span><span class="sev sev-${label.toLowerCase()}"><i aria-hidden="true"></i>${label}</span>
         <span class="s-rule">${esc(s.rule_id)} · ${esc(sources[s.source] ?? s.source)}</span></div>
       <h3 class="s-title">${esc(clause ? heading(clause) : s.clause_id)}</h3>
-      ${s.uncertain ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
-      <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(s.reason)}</p>
-      <div class="redline"><div class="rl-line rl-plus"><span class="rl-sign">+</span><span>${esc(s.final_text ?? s.proposed_text)}</span></div></div>
+      ${s.uncertain && s.source !== "hybrid" ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
+      <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(reason)}</p>
+      <div class="redline" aria-label="Usulan revisi">
+        ${original ? `<div class="rl-line rl-minus"><span class="rl-sign">−</span><span class="rl-text">${esc(original)}</span></div>` : ""}
+        <div class="rl-line rl-plus"><span class="rl-sign">+</span><span class="rl-text">${esc(s.proposed_text)}</span></div>
+      </div>
+      ${reply ? `<div class="s-detail"><div class="detail-row">${esc(reply.answer)}</div>
+        ${reply.revised_text ? `<div class="detail-row"><strong>Alternatif · tinjau lewat Edit</strong>${esc(reply.revised_text)}</div>` : ""}</div>` : ""}
       ${decided ? '<div class="s-status ' + (applied(s) ? "ok" : "rejected") + '">' + statuses[s.status] + '</div>' : ""}
       <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button>' :
         `<button class="btn primary sm" data-action="accept">Terima</button>
         <button class="btn ghost sm" data-action="edit">Edit</button>
-        <button class="btn quiet sm danger" data-action="reject">Tolak</button>
+        <button class="btn quiet sm" data-action="alternative">Minta alternatif</button>
+        <button class="btn quiet sm" data-action="why">Mengapa?</button>
+        <button class="btn quiet sm danger right" data-action="reject">Tolak</button>
         ${edit ? '<button class="btn quiet sm" data-action="cancel">Batal</button>' : ""}`}</div></article>`;
   }
 
@@ -625,6 +647,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     session = selected = changing = null;
     $("btnLog").textContent = "Audit";
     clauses.length = suggestions.length = audit.length = 0;
+    replies.clear();
     $("mode").textContent = "";
     $("agentEvents").replaceChildren();
     $("logList").replaceChildren();
@@ -673,6 +696,8 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     if (action === "change" || action === "cancel") {
       changing = action === "change" ? s.id : null;
       renderCards();
+    } else if (action === "why" || action === "alternative") {
+      ask(s, action);
     } else if (action === "reject") {
       decide(s, action, null);
     } else {
@@ -680,11 +705,32 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       $("approvalTitle").textContent = (action === "edit" ? "Edit" : "Terima") + " · " + s.rule_id;
       $("oldText").textContent = s.quote || clauses.find(c => c.clause_id === s.clause_id)?.text;
       $("proposal").readOnly = action !== "edit";
-      $("proposal").value = action === "edit" ? s.final_text ?? s.proposed_text : s.proposed_text;
+      $("proposal").value = action === "edit" ? replies.get(s.id)?.revised_text || s.final_text || s.proposed_text : s.proposed_text;
       $("proposal").setCustomValidity("");
       modal.showModal();
     }
   };
+
+  async function ask(s, action) {
+    const question = action === "why"
+      ? `Mengapa pasal ini perlu ditinjau? Jelaskan alasan saran berikut: ${s.reason}`
+      : `Berikan redaksi alternatif di revised_text untuk usulan berikut: ${s.proposed_text}`;
+    busy = true;
+    controls();
+    message("Menunggu jawaban model…");
+    try {
+      const reply = await api.ask(session.session_id, s, question);
+      if (!reply.answer && !reply.revised_text) throw new Error("Model tidak memberikan jawaban.");
+      replies.set(s.id, {answer:reply.answer || "", revised_text:reply.revised_text?.trim()});
+      message();
+      renderCards();
+    } catch (error) {
+      fail(error);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
 
   $("proposal").oninput = () => $("proposal").setCustomValidity("");
   $("approvalForm").onsubmit = event => {
@@ -709,6 +755,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       const {suggestion, audit_entry: entry} = await api.decide(session.session_id, s.id, action, text);
       if (suggestion?.id !== s.id || !entry) throw new Error("Respons keputusan tidak lengkap. Periksa sesi.");
       Object.assign(s, suggestion);
+      replies.delete(s.id);
       changing = null;
       audit.push(entry);
       $("logList").insertAdjacentHTML("afterbegin", `<li class="log-item"><strong>${esc(entry.rule_id)}</strong><span>

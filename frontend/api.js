@@ -13,6 +13,9 @@ const api = (() => {
       throw Object.assign(new Error("Sesi atau saran tidak ditemukan. Unggah ulang dokumen."), {expired:true});
     }
     if (response.status !== 200) {
+      if (response.status === 502 && path.endsWith("/ask")) {
+        throw new Error("Model AI tidak dapat menjawab. Pastikan model aktif, lalu coba lagi.");
+      }
       const body = await response.json().catch(() => ({}));
       throw new Error(body.error || "Permintaan gagal (HTTP " + response.status + ").");
     }
@@ -52,6 +55,14 @@ const api = (() => {
     return response.json();
   }
 
+  async function ask(id, {clause_id, rule_id}, question) {
+    const response = await request(session(id) + "/ask", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({clause_id, rule_id, question})
+    });
+    return response.json();
+  }
+
   async function download(id, format) {
     const response = await request(session(id) + "/export" + (format === "docx" ? "/docx" : ""));
     if (format === "docx") return response.blob();
@@ -60,5 +71,5 @@ const api = (() => {
     return new Blob([markdown_memo], {type:"text/markdown;charset=utf-8"});
   }
 
-  return {review, decide, download};
+  return {review, decide, ask, download};
 })();
