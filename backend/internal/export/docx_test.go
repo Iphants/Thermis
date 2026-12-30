@@ -76,3 +76,16 @@ func TestReplaceClauseText_DateQuoteUsesFirstDate(t *testing.T) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
+
+func TestReplaceClauseText_SkipsDotsInsideRupiahAmount(t *testing.T) {
+	got := replaceClauseText(
+		"Pembayaran dilakukan paling lambat 60 hari sebesar Rp 50.000.000 setelah tagihan diterima. Bukti pembayaran dikirim melalui surel.",
+		"60 hari",
+		"Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima.",
+		"PB-01",
+	)
+	want := "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima. Bukti pembayaran dikirim melalui surel."
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}

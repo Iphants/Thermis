@@ -126,7 +126,7 @@ func sentenceBounds(text string, matchStart, matchEnd int) (int, int) {
 			end = i
 			break
 		}
-		if text[i] == '.' {
+		if text[i] == '.' && (i+1 == len(text) || text[i+1] == ' ' || text[i+1] == '\t' || text[i+1] == '\n') {
 			end = i + 1
 			break
 		}
