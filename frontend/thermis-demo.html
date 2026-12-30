@@ -138,6 +138,10 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex="0"]:fo
 .doc-scroll{height:100%; overflow:auto; padding:24px 26px 56px; scrollbar-color:rgba(24,38,31,.25) transparent; scrollbar-width:thin}
 .doc-scroll:focus-visible{outline-offset:-4px}
 .doc-paper{position:relative; max-width:630px; margin:0 auto; padding:42px 46px 64px; background:#fffdf8; border:1px solid rgba(24,38,31,.07); border-radius:3px; box-shadow:var(--shadow-paper)}
+.doc-paper[role="button"]{cursor:pointer}
+.doc-paper[role="button"] .doc-head{pointer-events:none}
+.doc-paper[role="button"]:hover,.doc-paper[role="button"]:focus-visible{box-shadow:var(--shadow-paper),0 0 14px var(--accent-soft)}
+.doc-paper[role="button"].dragging{outline:2px dashed var(--accent); outline-offset:-2px; box-shadow:var(--shadow-paper),0 0 22px var(--accent-soft),inset 0 0 22px var(--accent-soft)}
 .doc-head{text-align:center; margin-bottom:30px}
 .draft-stamp{display:inline-block; margin-bottom:15px; padding:3px 9px 2px; border:1px solid var(--accent); border-radius:2px; color:var(--accent-ink); font-size:8px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; transform:rotate(-1.2deg); opacity:.86}
 .doc-title{font-family:var(--display); font-weight:400; font-size:33px; line-height:1.02; letter-spacing:.01em; margin:0 0 8px; text-transform:uppercase}
@@ -489,6 +493,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   let phase = "empty", session, selected, changing, approval, busy = false;
   const clauses = [], suggestions = [], audit = [];
   const file = $("contract");
+  let selectedFile;
   $("pickFile").onclick = () => file.click();
   const modal = $("approval");
   const active = () => ["running","done"].includes(phase) && session;
@@ -499,12 +504,12 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const count = suggestions.length;
     file.disabled = running || busy;
     $("pickFile").disabled = file.disabled;
-    $("fileName").textContent = file.files[0]?.name || "Belum ada berkas";
+    $("fileName").textContent = selectedFile?.name || "Belum ada berkas";
     const done = phase === "done";
     const stale = phase === "stale";
     $("fileSub").textContent = session && !stale ? session.total_clauses + " pasal" : ".docx · Maks. 10 MB";
     $("modeLabel").hidden = !session || stale;
-    $("btnRun").disabled = running || busy || done || !file.files.length;
+    $("btnRun").disabled = running || busy || done || !selectedFile;
     $("btnRun").innerHTML = running ? '<span class="spinner" aria-hidden="true"></span><span>Review berjalan…</span>' :
       done ? '<span aria-hidden="true">✓</span><span>Review selesai</span>' : runLabel;
     $("btnReset").hidden = !done;
@@ -515,7 +520,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     $("countReady").textContent = stale ? 0 : suggestions.filter(s => s.status === "pending").length;
     $("countAccepted").textContent = stale ? 0 : suggestions.filter(applied).length;
     $("progressLabel").textContent = {
-      empty:file.files.length ? "Siap untuk ditinjau" : "Pilih kontrak .docx", stale:"Berkas diganti · jalankan review baru", running:"Menganalisis dokumen…", done:"Review selesai", error:"Review terhenti"
+      empty:selectedFile ? "Siap untuk ditinjau" : "Pilih kontrak .docx", stale:"Berkas diganti · jalankan review baru", running:"Menganalisis dokumen…", done:"Review selesai", error:"Review terhenti"
     }[phase];
     $("progressCount").textContent = stale ? "" : clauses.length + (session ? " / " + session.total_clauses : "") + " pasal · " + count + " saran";
     const total = session?.total_clauses || 1;
@@ -573,13 +578,14 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const top = doc.scrollTop;
     const content = clauses.map(clauseMarkup).join("");
     const opening = clauses.find(c => /^PEMBUKAAN\b/i.test(c.heading));
-    const title = opening?.text.trim().split(/\r?\n/)[0] || (session?.filename || file.files[0]?.name)?.replace(/\.docx$/i,"");
+    const title = opening?.text.trim().split(/\r?\n/)[0] || (session?.filename || selectedFile?.name)?.replace(/\.docx$/i,"");
     doc.innerHTML = `<div class="doc-paper" id="docPaper"><header class="doc-head">
       <div class="draft-stamp">Draf · untuk tinjauan</div>
       <h2 class="doc-title">${esc(title || "Pilih berkas")}</h2>
-      <p class="doc-sub">${esc(session?.filename || "Kontrak .docx · Maks. 10 MB")}</p>
+      <p class="doc-sub">${esc(session?.filename || (selectedFile ? "Kontrak .docx · Maks. 10 MB" : "Klik atau tarik kontrak .docx ke sini · Maks. 10 MB"))}</p>
       <div class="doc-rule"></div></header>${content}
       ${phase === "done" ? '<div class="doc-end">— Akhir dokumen —</div>' : ""}</div>`;
+    if (!selectedFile && !session) enableUpload($("docPaper"));
     doc.scrollTop = top;
   }
 
@@ -691,8 +697,57 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     controls();
   }
 
+  function enableUpload(card) {
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Pilih berkas");
+    card.setAttribute("aria-describedby", "uploadHint");
+    card.tabIndex = 0;
+    card.onclick = () => file.click();
+    card.onkeydown = event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat) card.click();
+    };
+    const hint = card.querySelector(".doc-sub");
+    hint.id = "uploadHint";
+    const original = hint.textContent;
+    function dragging(active) {
+      card.classList.toggle("dragging", active);
+      hint.textContent = active ? "Lepaskan berkas di sini" : original;
+    }
+    card.ondragenter = card.ondragover = event => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      if (!card.classList.contains("dragging")) dragging(true);
+    };
+    card.ondragleave = () => dragging(false);
+    card.ondrop = event => {
+      event.preventDefault();
+      dragging(false);
+      selectFile(event.dataTransfer.files);
+    };
+  }
+
+  for (const type of ["dragover", "drop"]) {
+    window.addEventListener(type, event => {
+      if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+    });
+  }
+
   file.onchange = () => {
-    const f = file.files[0];
+    selectFile(file.files);
+    file.value = ""; // Allow choosing the same file again.
+  };
+
+  function selectFile(files) {
+    if (!files.length || file.disabled) return;
+    const f = files[0];
+    if (files.length !== 1 || !/\.docx$/i.test(f.name) || !f.size || f.size > 10 * 1024 * 1024) {
+      message("Pilih satu berkas .docx yang tidak kosong dan maksimal 10 MB.");
+      return;
+    }
+    selectedFile = f;
     if (session && (phase === "done" || phase === "stale")) {
       phase = "stale";
       selected = changing = null;
@@ -703,12 +758,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     } else {
       reset("empty");
     }
-    if (f && (!/\.docx$/i.test(f.name) || !f.size || f.size > 10 * 1024 * 1024)) {
-      file.value = "";
-      message("Pilih file .docx yang tidak kosong dan maksimal 10 MB.");
-    }
-    controls();
-  };
+  }
 
   function reset(nextPhase) {
     phase = nextPhase;
@@ -724,10 +774,10 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   }
 
   $("btnReset").onclick = $("btnRun").onclick = async () => {
-    if (!file.files.length || busy || phase === "running") return;
+    if (!selectedFile || busy || phase === "running") return;
     reset("running");
     try {
-      await api.review(file.files[0], receive);
+      await api.review(selectedFile, receive);
     } catch (error) {
       phase = "error";
       modal.close();
