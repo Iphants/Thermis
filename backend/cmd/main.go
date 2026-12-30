@@ -326,8 +326,12 @@ func (s *server) handleDecision(w http.ResponseWriter, r *http.Request) {
 		sess.Suggestions[idx].Status = types.StatusRejected
 		sess.Suggestions[idx].FinalText = nil
 		applied = false
+	case types.ActionUndo:
+		sess.Suggestions[idx].Status = types.StatusPending
+		sess.Suggestions[idx].FinalText = nil
+		applied = false
 	default:
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "action harus accept, edit, atau reject"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "action harus accept, edit, reject, atau undo"})
 		return
 	}
 

@@ -14,6 +14,7 @@ import (
 
 type PlaybookRule struct {
 	RuleID           string         `json:"rule_id"`
+	Title 			 string 		`json:"title,omitempty"`
 	Topic            string         `json:"topic"`
 	Mode             string         `json:"mode"`
 	Keywords         []string       `json:"keywords"`

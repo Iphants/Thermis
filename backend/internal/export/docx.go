@@ -29,14 +29,7 @@ func BuildDocx(title string, clauses []types.Clause, suggestions []types.Suggest
 		text := c.Text
 		for _, s := range byClause[c.ClauseID] {
 			if s.FinalText != nil && strings.TrimSpace(*s.FinalText) != "" {
-				final := strings.TrimSpace(*s.FinalText)
-				// Only splice inline when the replacement is short enough to fit in place;
-				// full-sentence templates replace cleanly as a marked revision block.
-				if s.Quote != "" && strings.Contains(text, s.Quote) && len(final) <= len(s.Quote)*2+20 {
-					text = strings.Replace(text, s.Quote, final, 1)
-				} else {
-					text = text + "\n[Revisi " + s.RuleID + " diterapkan]: " + final
-				}
+				text = replaceClauseText(text, s.Quote, *s.FinalText, s.RuleID)
 			}
 		}
 		for _, line := range strings.Split(text, "\n") {
@@ -88,4 +81,55 @@ func writePara(b *strings.Builder, text string) {
 	b.WriteString(`<w:p><w:r><w:t xml:space="preserve">`)
 	_ = xml.EscapeText(b, []byte(text))
 	b.WriteString(`</w:t></w:r></w:p>`)
+}
+
+func replaceClauseText(text, quote, final, ruleID string) string {
+	final = strings.TrimSpace(final)
+	if final == "" {
+		return text
+	}
+	if quote != "" && strings.Contains(text, quote) && len(final) <= len(quote)*2+20 {
+		return strings.Replace(text, quote, final, 1)
+	}
+	// For PB-10 quotes in the form "date1 ... date2", use the first date.
+	target := quote
+	if !strings.Contains(text, target) && strings.Contains(quote, " ... ") {
+		parts := strings.Split(quote, " ... ")
+		if p := strings.TrimSpace(parts[0]); p != "" && strings.Contains(text, p) {
+			target = p
+		}
+	}
+	if target != "" {
+		if idx := strings.Index(text, target); idx != -1 {
+			start, end := sentenceBounds(text, idx, idx+len(target))
+			return strings.TrimSpace(text[:start] + final + text[end:])
+		}
+	}
+	return text + "\n[Revisi " + ruleID + " diterapkan]: " + final
+}
+
+func sentenceBounds(text string, matchStart, matchEnd int) (int, int) {
+	start := 0
+	for i := matchStart - 1; i >= 0; i-- {
+		if text[i] == '\n' {
+			start = i + 1
+			break
+		}
+		if text[i] == '.' && i+1 < len(text) && (text[i+1] == ' ' || text[i+1] == '\t') {
+			start = i + 2
+			break
+		}
+	}
+	end := len(text)
+	for i := matchEnd; i < len(text); i++ {
+		if text[i] == '\n' {
+			end = i
+			break
+		}
+		if text[i] == '.' {
+			end = i + 1
+			break
+		}
+	}
+	return start, end
 }
