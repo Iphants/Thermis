@@ -183,6 +183,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex="0"]:fo
 .s-card:hover{border-color:var(--line-strong)}
 .s-card.is-focused{border-color:rgba(196,86,47,.46); box-shadow:0 0 0 1px rgba(196,86,47,.15), 0 12px 28px -24px rgba(24,38,31,.55)}
 .s-card.is-accepted{background:#f7faf5; border-color:var(--ok-line)}
+.s-card.is-accepted .s-num{color:var(--ok)}
 .s-card.is-rejected{background:rgba(248,244,235,.66); border-color:var(--line-soft); box-shadow:none}
 .s-card.is-rejected .s-title, .s-card.is-rejected .s-quote, .s-card.is-rejected .s-why, .s-card.is-rejected .redline{opacity:.62}
 .s-card.is-stale{background:#fbf7eb; border-color:var(--med-line)}
@@ -414,7 +415,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
             </div>
             <div id="notice" class="s-status stale" role="status" hidden></div>
             <div class="suggest-list" id="suggestList"></div>
-            <div class="suggest-foot"><span class="foot-dot"></span><span>Dokumen asli tetap utuh. Revisi ditampilkan di bawah pasal.</span></div>
+            <div class="suggest-foot"><span class="foot-dot"></span><span>Dokumen asli tetap utuh. Revisi ditampilkan di draf kerja.</span></div>
           </aside>
         </div>
       </div>
@@ -527,17 +528,35 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const focus = suggestions.find(s => s.id === selected);
     const related = suggestions.filter(s => s.clause_id === c.clause_id);
     const focused = focus?.clause_id === c.clause_id;
-    const quote = focused && focus.quote;
-    const pos = quote ? c.text.indexOf(quote) : -1;
-    const text = pos < 0 ? esc(c.text) : esc(c.text.slice(0,pos)) +
-      `<mark class="evidence">${esc(quote)}</mark>` + esc(c.text.slice(pos + quote.length));
-    const revisions = related.filter(applied).map(s =>
-      `<div class="revision"><strong>Revisi ${esc(s.rule_id)}</strong><p>${esc(s.final_text)}</p></div>`).join("");
-    const marker = phase !== "stale" && related[0];
+    const pending = focused && focus.status === "pending";
+    const pos = pending && focus.quote ? c.text.indexOf(focus.quote) : -1;
+    const changes = [];
+    let revisions = "";
+    // Resolve overlaps in decision order, always against the original clause.
+    const accepted = related.filter(applied).sort((a,b) => a.appliedOrder - b.appliedOrder);
+    for (const s of accepted) {
+      const range = originalSentence(c.text, s.quote);
+      const replacement = esc(s.status === "edited" ? s.final_text : s.proposed_text).replaceAll("\n","<br>");
+      if (!range || changes.some(r => r.start < range.end && range.start < r.end)) {
+        revisions += `<div class="revision"><strong>Revisi ${esc(s.rule_id)}</strong><p>${replacement}</p></div>`;
+      } else {
+        changes.push({...range, html:`<del>${esc(range.text).replaceAll("\n","<br>")}</del><ins>${replacement}</ins>`});
+      }
+    }
+    if (pos >= 0 && !changes.some(r => r.start < pos + focus.quote.length && pos < r.end)) {
+      changes.push({start:pos, end:pos + focus.quote.length, html:`<mark class="evidence">${esc(focus.quote)}</mark>`});
+    }
+    let text = "", cursor = 0;
+    for (const change of changes.sort((a,b) => a.start - b.start)) {
+      text += esc(c.text.slice(cursor, change.start)) + change.html;
+      cursor = change.end;
+    }
+    text += esc(c.text.slice(cursor));
+    const marker = phase !== "stale" && (accepted[0] || related.find(s => s.status === "pending"));
     const parts = heading(c).match(/^(Pasal\s+\S+?)\s*[-–—:]\s*(.+)$/i);
     const title = parts ? `<span>${esc(parts[1])}</span> ${esc(parts[2])}` : esc(heading(c));
-    return `<section id="clause-${esc(c.clause_id)}" class="clause${focused ? " is-focused" : ""}${focused && pos < 0 ? " whole" : ""}">
-      ${marker ? '<button class="doc-marker ready" aria-label="Lihat saran" data-marker="' + esc(marker.id) + '">' + (suggestions.indexOf(marker)+1) + '</button>' : ""}
+    return `<section id="clause-${esc(c.clause_id)}" class="clause${focused ? " is-focused" : ""}${pending && pos < 0 ? " whole" : ""}">
+      ${marker ? `<button class="doc-marker ${applied(marker) ? "accepted" : "ready"}" aria-label="Lihat saran" data-marker="${esc(marker.id)}">${String(suggestions.indexOf(marker)+1).padStart(2,"0")}</button>` : ""}
       <h3 class="clause-title">${title}</h3><p>${text.replaceAll("\n","</p><p>")}</p>${revisions}</section>`;
   }
 
@@ -558,12 +577,15 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
 
   const sentences = new Intl.Segmenter("id", {granularity:"sentence"});
   function originalSentence(text, quote) {
-    const start = quote ? text.indexOf(quote) : -1;
-    if (start < 0) return "";
+    const start = quote && !/(?:\.\.\.|…)\s*$/.test(quote) ? text.indexOf(quote) : -1;
+    if (start < 0) return null;
     const parts = sentences.segment(text);
     const first = parts.containing(start);
     const last = parts.containing(start + quote.length - 1);
-    return text.slice(first.index, last.index + last.segment.length).trim();
+    const raw = text.slice(first.index, last.index + last.segment.length);
+    const offset = first.index + raw.length - raw.trimStart().length;
+    const sentence = raw.trim();
+    return {start:offset, end:offset + sentence.length, text:sentence};
   }
 
   const replies = new Map();
@@ -573,7 +595,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     const edit = changing === s.id;
     const stale = phase === "stale";
     const decided = s.status !== "pending";
-    const original = originalSentence(clause?.text || "", s.quote);
+    const original = originalSentence(clause?.text || "", s.quote)?.text;
     const manual = s.uncertain || s.source === "hybrid";
     const reason = manual ? s.reason.replace(/^Perlu cek manual\s*[:.-]?\s*/i, "") : s.reason;
     const reply = replies.get(s.id);
@@ -583,13 +605,15 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       <h3 class="s-title">${esc(clause ? heading(clause) : s.clause_id)}</h3>
       ${s.uncertain && s.source !== "hybrid" ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
       <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(reason)}</p>
+      ${stale ? '<div class="s-status stale"><span class="st-ico" aria-hidden="true">!</span>Kedaluwarsa · Berkas telah diganti.</div>' :
+        applied(s) ? '<div class="s-status ok"><span class="st-ico" aria-hidden="true">✓</span><span>Diterapkan di draf kerja <span class="muted">· Dokumen asli tidak berubah</span></span></div>' :
+        decided ? '<div class="s-status rejected">Ditolak</div>' : ""}
       <div class="redline" aria-label="Usulan revisi">
         ${original ? `<div class="rl-line rl-minus"><span class="rl-sign">−</span><span class="rl-text">${esc(original)}</span></div>` : ""}
-        <div class="rl-line rl-plus"><span class="rl-sign">+</span><span class="rl-text">${esc(s.proposed_text)}</span></div>
+        <div class="rl-line rl-plus"><span class="rl-sign">+</span><span class="rl-text">${esc(s.status === "edited" ? s.final_text : s.proposed_text)}</span></div>
       </div>
       ${reply ? `<div class="s-detail"><div class="detail-row">${esc(reply.answer)}</div>
         ${reply.revised_text ? `<div class="detail-row"><strong>Alternatif · tinjau lewat Edit</strong>${esc(reply.revised_text)}</div>` : ""}</div>` : ""}
-      ${stale ? '<div class="s-status stale"><span class="st-ico" aria-hidden="true">!</span>Kedaluwarsa · Berkas telah diganti.</div>' : decided ? '<div class="s-status ' + (applied(s) ? "ok" : "rejected") + '">' + statuses[s.status] + '</div>' : ""}
       <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button>' :
         `<button class="btn primary sm" data-action="accept">Terima</button>
         <button class="btn ghost sm" data-action="edit">Edit</button>
@@ -790,6 +814,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     try {
       const {suggestion, audit_entry: entry} = await api.decide(session.session_id, s.id, action, text);
       if (suggestion?.id !== s.id || !entry) throw new Error("Respons keputusan tidak lengkap. Periksa sesi.");
+      if (!applied(s) && applied(suggestion)) s.appliedOrder = audit.length;
       Object.assign(s, suggestion);
       replies.delete(s.id);
       changing = null;
