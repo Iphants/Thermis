@@ -435,6 +435,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     <blockquote class="s-quote" id="oldText"></blockquote>
     <div class="edit-box"><label for="proposal">Usulan revisi</label>
       <textarea id="proposal" rows="6" required></textarea></div>
+    <div id="editError" class="s-status stale" role="alert" hidden></div>
     <div class="dialog-actions">
       <button class="btn primary" id="confirm">Setujui revisi</button>
       <button type="button" class="btn ghost" id="cancel" data-close-dialog="approval">Batal</button>
@@ -484,7 +485,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const severity = {high:"Tinggi", medium:"Sedang", low:"Rendah", info:"Informasi"};
   const sources = {deterministic:"Cek aturan", hybrid:"Perlu cek manual", llm:"Analisis AI"};
-  const decisionTime = new Intl.DateTimeFormat("id-ID", {
+  const wibTime = new Intl.DateTimeFormat("id-ID", {
     timeZone:"Asia/Jakarta", dateStyle:"medium", timeStyle:"medium"
   });
   const modes = {local:"Diproses lokal", api_redacted:"Dikirim ke API setelah disamarkan"};
@@ -528,7 +529,8 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     $("progressBar").setAttribute("aria-valuenow", stale ? 0 : clauses.length);
     $("progressFill").style.transform = "scaleX(" + (stale ? 0 : phase === "done" ? 1 : clauses.length / total) + ")";
     document.querySelectorAll("[data-action]").forEach(b => b.disabled = busy || !active());
-    document.querySelectorAll("[data-format], #confirm, #cancel").forEach(b => b.disabled = busy);
+    document.querySelectorAll("[data-format], #cancel").forEach(b => b.disabled = busy);
+    $("confirm").disabled = busy || !active();
   }
 
   function clauseMarkup(c) {
@@ -565,11 +567,14 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       cursor = change.end;
     }
     text += esc(c.text.slice(cursor));
-    const marker = phase !== "stale" && (accepted[0] || related.find(s => s.status === "pending"));
+    const markers = phase === "stale" ? [] : related.filter(s => applied(s) || s.status === "pending");
     const parts = heading(c).match(/^(Pasal\s+\S+?)\s*[-–—:]\s*(.+)$/i);
     const title = parts ? `<span>${esc(parts[1])}</span> ${esc(parts[2])}` : esc(heading(c));
     return `<section id="clause-${esc(c.clause_id)}" class="clause${focused ? " is-focused" : ""}${whole ? " whole" : ""}">
-      ${marker ? `<button class="doc-marker ${applied(marker) ? "accepted" : "ready"}" aria-label="Lihat saran" data-marker="${esc(marker.id)}">${String(suggestions.indexOf(marker)+1).padStart(2,"0")}</button>` : ""}
+      ${markers.map((marker, index) => {
+        const number = String(suggestions.indexOf(marker)+1).padStart(2,"0");
+        return `<button class="doc-marker ${applied(marker) ? "accepted" : "ready"}" style="margin-top:${index * 28}px" aria-label="Lihat saran ${number}" data-marker="${esc(marker.id)}">${number}</button>`;
+      }).join("")}
       <h3 class="clause-title">${title}</h3><p>${text.replaceAll("\n","</p><p>")}</p>${revisions}</section>`;
   }
 
@@ -651,7 +656,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     switch (type) {
       case "agent_step":
         $("agentEvents").insertAdjacentHTML("beforeend", `<li class="log-item"><strong>${esc(data.step)} · ${esc(data.tool_name)}</strong>
-          <div>${esc(data.status)} · ${esc(data.timestamp)}<code>Input: ${esc(data.input_summary)}</code><code>Output: ${esc(data.output_summary)}</code></div></li>`);
+          <div>${esc(data.status)} · ${wibTime.format(new Date(data.timestamp))} WIB<code>Input: ${esc(data.input_summary)}</code><code>Output: ${esc(data.output_summary)}</code></div></li>`);
         $("btnLog").disabled = false;
         return;
       case "session":
@@ -691,9 +696,15 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
     $("notice").hidden = !text;
   }
 
-  function fail(error) {
+  function fail(error, savingEdit = false) {
     if (error.expired) phase = "error";
-    message(error.message);
+    if (modal.open && approval.action === "edit") {
+      $("editError").textContent = (savingEdit ? "Gagal menyimpan edit. " : "") + error.message;
+      $("editError").hidden = false;
+    } else {
+      modal.close();
+    }
+    if (!savingEdit || error.expired) message(error.message);
     controls();
   }
 
@@ -780,7 +791,6 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       await api.review(selectedFile, receive);
     } catch (error) {
       phase = "error";
-      modal.close();
       fail(error);
       renderCards();
     }
@@ -828,6 +838,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       $("proposal").readOnly = action !== "edit";
       $("proposal").value = action === "edit" ? replies.get(s.id)?.revised_text || s.final_text || s.proposed_text : s.proposed_text;
       $("proposal").setCustomValidity("");
+      $("editError").hidden = true;
       modal.showModal();
     }
   };
@@ -870,6 +881,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   async function decide(s, action, text) {
     if (busy || !active()) return;
     busy = true;
+    $("editError").hidden = true;
     message();
     controls();
     try {
@@ -881,15 +893,15 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       changing = null;
       audit.push(entry);
       $("logList").insertAdjacentHTML("afterbegin", `<li class="log-item"><strong>${esc(entry.rule_id)}</strong><span>
-        ${esc(entry.action)} · ${esc(entry.actor)} · ${decisionTime.format(new Date(entry.timestamp))} WIB<br>${esc(entry.suggestion_id)} · ${esc(entry.id)}</span></li>`);
+        ${esc(entry.action)} · ${esc(entry.actor)} · ${wibTime.format(new Date(entry.timestamp))} WIB<br>${esc(entry.suggestion_id)} · ${esc(entry.id)}</span></li>`);
+      modal.close();
       renderDoc();
       renderCards();
       document.querySelector(".clause.is-focused")?.scrollIntoView({block:"nearest"});
     } catch (error) {
-      fail(error);
+      fail(error, action === "edit");
     } finally {
       busy = false;
-      modal.close();
       controls();
     }
   }
