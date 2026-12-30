@@ -156,6 +156,11 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 		emitStep(types.ToolCekPlaybook, "done", c.ClauseID, fmt.Sprintf("%d aturan cocok", len(matched)))
 
 		for _, rule := range matched {
+			title := rule.Title
+			if strings.TrimSpace(title) == "" {
+				title = rule.Topic
+			}
+
 			in := fmt.Sprintf("rule=%s, clause=%s", rule.RuleID, c.ClauseID)
 
 			switch rule.Mode {
@@ -167,6 +172,8 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ClauseID:     c.ClauseID,
 						Quote:        res.Quote,
 						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
 						Reason:       res.Reason,
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
@@ -182,6 +189,8 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ClauseID:     c.ClauseID,
 						Quote:        strings.Join(res.FoundDates, " ... "),
 						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
 						Reason:       res.Reason,
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
@@ -200,6 +209,8 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ClauseID:     c.ClauseID,
 						Quote:        truncate(c.Text, 120),
 						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
 						Reason:       fmt.Sprintf("Perlu cek manual (%s). LLM tidak merespons.", rule.Description),
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
@@ -265,10 +276,16 @@ func (a *Agent) evalWithLLM(ctx context.Context, c types.Clause, redactedText st
 	if proposed == "" {
 		proposed = rule.ProposedTemplate
 	}
+	title := rule.Title
+	if strings.TrimSpace(title) == "" {
+		title = rule.Topic
+	}
 	return &types.Suggestion{
 		ClauseID:     c.ClauseID,
 		Quote:        quote,
 		RuleID:       rule.RuleID,
+		Title:        title,
+		Topic:        rule.Topic,
 		Reason:       v.Reason,
 		ProposedText: proposed,
 		Severity:     rule.Severity,

@@ -173,6 +173,47 @@ func TestStoreSession_BoundsMemory(t *testing.T) {
 	}
 }
 
+func TestHTTP_UndoDecision(t *testing.T) {
+	final := "Revisi yang diterima"
+	srv := &server{
+		sessions: map[string]*reviewSession{
+			"session-1": {
+				ID: "session-1",
+				Suggestions: []types.Suggestion{{
+					ID:        "sug-001",
+					RuleID:    "PB-01",
+					Status:    types.StatusAccepted,
+					FinalText: &final,
+				}},
+			},
+		},
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/sessions/{session_id}/suggestions/{suggestion_id}/decision", srv.handleDecision)
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(
+		"POST",
+		"/api/sessions/session-1/suggestions/sug-001/decision",
+		strings.NewReader(`{"action":"undo"}`),
+	)
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status=%d want=%d body=%s", rec.Code, http.StatusOK, rec.Body.String())
+	}
+	var response types.DecisionResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if response.Suggestion.Status != types.StatusPending || response.Suggestion.FinalText != nil || response.AppliedToDraft {
+		t.Fatalf("unexpected undo response: %+v", response)
+	}
+	if response.AuditEntry.Action != string(types.ActionUndo) || len(srv.sessions["session-1"].AuditLog) != 1 {
+		t.Fatalf("undo was not audited: %+v", response.AuditEntry)
+	}
+}
+
 func TestHTTP_DecisionWorksWhileStreaming(t *testing.T) {
 	rules, err := tools.LoadPlaybook("../playbook.json")
 	if err != nil {

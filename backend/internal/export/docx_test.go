@@ -59,7 +59,20 @@ func TestBuildDocx_AppliesOnlyApprovedAndEscapesXML(t *testing.T) {
 	if strings.Contains(parsed2[1].Text, "sebesar Denda") {
 		t.Fatalf("mid-sentence splice bug still present: %q", parsed2[1].Text)
 	}
-	if !strings.Contains(parsed2[1].Text, "[Revisi PB-02 diterapkan]:") {
-		t.Fatalf("expected clean revision marker, got %q", parsed2[1].Text)
+	if parsed2[1].Text != longFix {
+		t.Fatalf("expected containing sentence to be replaced, got %q", parsed2[1].Text)
+	}
+}
+
+func TestReplaceClauseText_DateQuoteUsesFirstDate(t *testing.T) {
+	got := replaceClauseText(
+		"Perjanjian berlaku sejak 1 Januari 2025 sampai 31 Desember 2025. Ketentuan lain tetap.",
+		"1 Januari 2025 ... 31 Desember 2025",
+		"Perjanjian berlaku selama satu tahun.",
+		"PB-10",
+	)
+	want := "Perjanjian berlaku selama satu tahun. Ketentuan lain tetap."
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
 	}
 }
