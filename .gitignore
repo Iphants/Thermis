@@ -1,0 +1,25 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Go build outputs
+backend/*.exe
+backend/app
+backend/server
+backend/thermis-server
+*.exe
+*.test
+coverage.out
+
+# Temp / scratch files
+req.json
+smoke_out.docx
+*.tmp
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

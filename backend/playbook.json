@@ -1,0 +1,97 @@
+[
+  {
+    "rule_id": "PB-01",
+    "topic": "Pembayaran",
+    "mode": "deterministic_days",
+    "keywords": ["pembayaran", "invoice", "tagihan", "hari kalender", "hari kerja"],
+    "max_days": 30,
+    "severity": "high",
+    "description": "Termin pembayaran tidak boleh melebihi 30 hari kalender setelah invoice lengkap diterima.",
+    "proposed_template": "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima."
+  },
+  {
+    "rule_id": "PB-02",
+    "topic": "Denda Keterlambatan",
+    "mode": "deterministic_percent",
+    "keywords": ["denda", "keterlambatan", "terlambat", "penalti"],
+    "max_percent": 5,
+    "severity": "medium",
+    "description": "Batas kumulatif denda keterlambatan tidak boleh melebihi 5% dari nilai pekerjaan.",
+    "proposed_template": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat."
+  },
+  {
+    "rule_id": "PB-03",
+    "topic": "Batas Tanggung Jawab",
+    "mode": "llm",
+    "keywords": ["ganti rugi", "tanggung jawab", "liability", "tidak terbatas", "seluruh kerugian"],
+    "severity": "high",
+    "description": "Kewajiban ganti rugi tidak boleh tanpa batas (unlimited liability); harus dibatasi sebesar nilai kontrak.",
+    "proposed_template": "Total tanggung jawab ganti rugi masing-masing pihak dibatasi maksimal sebesar 100% dari nilai kontrak yang dibayarkan dalam 12 bulan terakhir."
+  },
+  {
+    "rule_id": "PB-04",
+    "topic": "Perpanjangan Otomatis",
+    "mode": "deterministic_months",
+    "keywords": ["perpanjangan otomatis", "diperpanjang secara otomatis", "auto-renewal"],
+    "max_months": 0,
+    "severity": "medium",
+    "description": "Perjanjian tidak boleh diperpanjang otomatis tanpa persetujuan tertulis kedua pihak.",
+    "proposed_template": "Perpanjangan perjanjian dilakukan berdasarkan kesepakatan tertulis Para Pihak paling lambat 30 hari sebelum berakhirnya jangka waktu."
+  },
+  {
+    "rule_id": "PB-05",
+    "topic": "Pemberitahuan Terminasi",
+    "mode": "deterministic_days",
+    "keywords": ["pengakhiran", "terminasi", "memutuskan perjanjian", "pemberitahuan tertulis"],
+    "min_days": 30,
+    "severity": "medium",
+    "description": "Pengakhiran sepihak untuk kenyamanan wajib memberi pemberitahuan tertulis minimal 30 hari sebelumnya.",
+    "proposed_template": "Masing-masing Pihak dapat mengakhiri perjanjian dengan pemberitahuan tertulis minimal 30 (tiga puluh) hari kalender sebelumnya."
+  },
+  {
+    "rule_id": "PB-06",
+    "topic": "Hukum yang Berlaku",
+    "mode": "llm",
+    "keywords": ["hukum yang berlaku", "yurisdiksi", "governing law", "singapura", "arbitrase"],
+    "severity": "high",
+    "description": "Hukum yang berlaku wajib Hukum Republik Indonesia.",
+    "proposed_template": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia."
+  },
+  {
+    "rule_id": "PB-07",
+    "topic": "Perlindungan Data Pribadi",
+    "mode": "llm",
+    "keywords": ["data pribadi", "kerahasiaan", "pdp", "informasi rahasia"],
+    "severity": "high",
+    "description": "Kontrak yang memproses data pribadi harus memuat kewajiban keamanan dan kepatuhan UU PDP.",
+    "proposed_template": "Para Pihak wajib menjaga kerahasiaan dan memproses data pribadi sesuai ketentuan Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022)."
+  },
+  {
+    "rule_id": "PB-08",
+    "topic": "Hak Kekayaan Intelektual",
+    "mode": "llm",
+    "keywords": ["hak kekayaan intelektual", "hki", "kepemilikan", "hasil kerja", "deliverable"],
+    "severity": "medium",
+    "description": "Hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa.",
+    "proposed_template": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia."
+  },
+  {
+    "rule_id": "PB-09",
+    "topic": "Keadaan Kahar (Force Majeure)",
+    "mode": "deterministic_days",
+    "keywords": ["force majeure", "keadaan kahar", "bencana"],
+    "max_days": 14,
+    "severity": "low",
+    "description": "Pemberitahuan keadaan kahar wajib disampaikan paling lambat 14 hari kalender sejak kejadian.",
+    "proposed_template": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan secara tertulis paling lambat 14 (empat belas) hari kalender sejak terjadinya peristiwa."
+  },
+  {
+    "rule_id": "PB-10",
+    "topic": "Tanggal Berlaku",
+    "mode": "deterministic_date",
+    "keywords": ["berlaku sejak", "berakhir pada", "tanggal", "jangka waktu"],
+    "severity": "low",
+    "description": "Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+    "proposed_template": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak."
+  }
+]
