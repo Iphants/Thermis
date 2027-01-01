@@ -598,7 +598,9 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   function originalSentence(text, quote) {
     const start = quote && !/(?:\.\.\.|…)\s*$/.test(quote) ? text.indexOf(quote) : -1;
     if (start < 0) return null;
-    const parts = sentences.segment(text);
+    // Mask abbreviation periods without shifting offsets in the original text.
+    const segmentationText = text.replace(/\b(?:PT|No|Rp|Jl|Tbk)\./gi, abbreviation => abbreviation.slice(0, -1) + ",");
+    const parts = sentences.segment(segmentationText);
     const first = parts.containing(start);
     const last = parts.containing(start + quote.length - 1);
     const raw = text.slice(first.index, last.index + last.segment.length);
