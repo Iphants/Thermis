@@ -1,4 +1,9 @@
-[
+{
+  "id": "umum-jasa",
+  "title": "Perjanjian Jasa / Pengadaan Umum",
+  "description": "Playbook umum untuk perjanjian jasa dan pengadaan. Aturan dapat disesuaikan per bisnis.",
+  "version": "1.0",
+  "rules": [
   {
     "rule_id": "PB-01",
     "topic": "Pembayaran",
@@ -94,4 +99,5 @@
     "description": "Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
     "proposed_template": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak."
   }
-]
+  ]
+}

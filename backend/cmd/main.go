@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -42,11 +43,22 @@ type reviewSession struct {
 }
 
 type server struct {
-	mu       sync.RWMutex
-	sessions map[string]*reviewSession
-	seq      uint64
-	agent    *agent.Agent
-	llmCfg   llm.Config
+	mu              sync.RWMutex
+	sessions        map[string]*reviewSession
+	seq             uint64
+	agent           *agent.Agent
+	agents          map[string]*agent.Agent
+	playbooks       []playbookInfo
+	defaultPlaybook string
+	llmCfg          llm.Config
+}
+
+type playbookInfo struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Version     string `json:"version,omitempty"`
+	RuleCount   int    `json:"rule_count"`
 }
 
 func newID(prefix string) string {
@@ -88,6 +100,46 @@ func (s *server) handleHealth(w http.ResponseWriter, _ *http.Request) {
 		"mode":   mode,
 		"model":  s.llmCfg.Model,
 	})
+}
+
+func (s *server) handlePlaybooks(w http.ResponseWriter, _ *http.Request) {
+	books := s.playbooks
+	if books == nil {
+		books = []playbookInfo{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"default":   s.defaultPlaybook,
+		"playbooks": books,
+	})
+}
+
+// agentFor returns the agent for a playbook id. An empty id means the default
+// playbook. When the server was constructed without a playbook registry (as in
+// older tests), it falls back to the single legacy agent.
+func (s *server) agentFor(id string) (*agent.Agent, error) {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		id = s.defaultPlaybook
+	}
+	if id == "" || id == s.defaultPlaybook {
+		if s.agents != nil {
+			if a, ok := s.agents[id]; ok {
+				return a, nil
+			}
+		}
+		if s.agent != nil {
+			return s.agent, nil
+		}
+	}
+	if s.agents != nil {
+		if a, ok := s.agents[id]; ok {
+			return a, nil
+		}
+	}
+	if id == "" {
+		return nil, fmt.Errorf("playbook belum dikonfigurasi")
+	}
+	return nil, fmt.Errorf("playbook %q tidak ditemukan", id)
 }
 
 func (s *server) storeSession(sess *reviewSession) {
@@ -172,6 +224,15 @@ func (s *server) handleReviewDocx(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "gagal membaca form upload (maks 10 MB)"})
 		return
 	}
+	playbookID := strings.TrimSpace(r.FormValue("playbook_id"))
+	if playbookID == "" {
+		playbookID = strings.TrimSpace(r.URL.Query().Get("playbook_id"))
+	}
+	ag, err := s.agentFor(playbookID)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
 	file, header, err := r.FormFile("file")
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "field file (.docx) wajib diisi"})
@@ -186,14 +247,15 @@ func (s *server) handleReviewDocx(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.streamReview(w, r, header.Filename, func(sessionID string, emit agent.EmitFunc) (*agent.ReviewOutput, error) {
-		return s.agent.ReviewFromDocx(r.Context(), sessionID, header.Filename, data, emit)
+		return ag.ReviewFromDocx(r.Context(), sessionID, header.Filename, data, emit)
 	})
 }
 
 func (s *server) handleReviewText(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Filename string `json:"filename"`
-		Text     string `json:"text"`
+		Filename   string `json:"filename"`
+		Text       string `json:"text"`
+		PlaybookID string `json:"playbook_id"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 2<<20)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON tidak valid"})
@@ -207,18 +269,29 @@ func (s *server) handleReviewText(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "input-web.txt"
 	}
+	ag, err := s.agentFor(body.PlaybookID)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
 
 	s.streamReview(w, r, name, func(sessionID string, emit agent.EmitFunc) (*agent.ReviewOutput, error) {
-		return s.agent.ReviewFromText(r.Context(), sessionID, name, body.Text, emit)
+		return ag.ReviewFromText(r.Context(), sessionID, name, body.Text, emit)
 	})
 }
 
 func (s *server) handleReviewGDocsURL(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		URL string `json:"url"`
+		URL        string `json:"url"`
+		PlaybookID string `json:"playbook_id"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON tidak valid"})
+		return
+	}
+	ag, err := s.agentFor(body.PlaybookID)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
 	rawURL := strings.TrimSpace(body.URL)
@@ -267,7 +340,7 @@ func (s *server) handleReviewGDocsURL(w http.ResponseWriter, r *http.Request) {
 
 	filename := "gdocs-" + docID[:8] + ".docx"
 	s.streamReview(w, r, filename, func(sessionID string, emit agent.EmitFunc) (*agent.ReviewOutput, error) {
-		return s.agent.ReviewFromDocx(r.Context(), sessionID, filename, data, emit)
+		return ag.ReviewFromDocx(r.Context(), sessionID, filename, data, emit)
 	})
 }
 
@@ -486,20 +559,77 @@ func main() {
 	if playbookPath == "" {
 		playbookPath = "playbook.json"
 	}
-	rules, err := tools.LoadPlaybook(playbookPath)
+	def, err := tools.LoadPlaybookFile(playbookPath)
 	if err != nil {
 		log.Fatalf("gagal memuat playbook: %v", err)
 	}
 
 	llmCfg := llm.LoadConfigFromEnv()
+	llmClient := llm.NewClient(llmCfg)
+	agents := make(map[string]*agent.Agent)
+	infos := make([]playbookInfo, 0, 2)
+	addPlaybook := func(pb tools.Playbook) {
+		id := strings.TrimSpace(pb.ID)
+		if id == "" || agents[id] != nil {
+			log.Printf("playbook %q kosong/duplikat, dilewati", id)
+			return
+		}
+		agents[id] = agent.New(pb.Rules, llmClient)
+		infos = append(infos, playbookInfo{
+			ID:          id,
+			Title:       pb.Title,
+			Description: pb.Description,
+			Version:     pb.Version,
+			RuleCount:   len(pb.Rules),
+		})
+	}
+	addPlaybook(def)
+
+	// Playbook lain dapat diletakkan di PLAYBOOK_DIR (default: playbooks/).
+	// Folder ini opsional; kalau tidak ada, playbook default tetap jalan.
+	playbookDir := strings.TrimSpace(os.Getenv("PLAYBOOK_DIR"))
+	if playbookDir == "" {
+		playbookDir = "playbooks"
+	}
+	entries, dirErr := os.ReadDir(playbookDir)
+	if dirErr != nil {
+		if os.Getenv("PLAYBOOK_DIR") != "" {
+			log.Fatalf("gagal membaca PLAYBOOK_DIR %s: %v", playbookDir, dirErr)
+		}
+	} else {
+		for _, entry := range entries {
+			if entry.IsDir() || !strings.HasSuffix(strings.ToLower(entry.Name()), ".json") {
+				continue
+			}
+			p := filepath.Join(playbookDir, entry.Name())
+			pb, err := tools.LoadPlaybookFile(p)
+			if err != nil {
+				log.Fatalf("gagal memuat playbook %s: %v", p, err)
+			}
+			addPlaybook(pb)
+		}
+	}
+
+	defaultPlaybook := strings.TrimSpace(os.Getenv("DEFAULT_PLAYBOOK_ID"))
+	if defaultPlaybook == "" {
+		defaultPlaybook = def.ID
+	}
+	if agents[defaultPlaybook] == nil {
+		log.Fatalf("DEFAULT_PLAYBOOK_ID %q tidak ditemukan", defaultPlaybook)
+	}
+
 	srv := &server{
-		sessions: make(map[string]*reviewSession),
-		agent:    agent.New(rules, llm.NewClient(llmCfg)),
-		llmCfg:   llmCfg,
+		sessions:        make(map[string]*reviewSession),
+		agent:           agents[defaultPlaybook],
+		agents:          agents,
+		playbooks:       infos,
+		defaultPlaybook: defaultPlaybook,
+		llmCfg:          llmCfg,
 	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", srv.handleHealth)
+	mux.HandleFunc("GET /api/playbooks", srv.handlePlaybooks)
 	mux.HandleFunc("POST /api/review", srv.handleReviewDocx)
 	mux.HandleFunc("POST /api/review/text", srv.handleReviewText)
 	mux.HandleFunc("POST /api/review/gdocs-url", srv.handleReviewGDocsURL)
@@ -512,8 +642,8 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	log.Printf("listening on :%s model=%s local=%v rules=%d",
-		port, llmCfg.Model, llmCfg.IsLocal(), len(rules))
+	log.Printf("listening on :%s model=%s local=%v playbooks=%d default=%s",
+		port, llmCfg.Model, llmCfg.IsLocal(), len(infos), defaultPlaybook)
 	if err := http.ListenAndServe(":"+port, withCORS(mux)); err != nil {
 		log.Fatal(err)
 	}

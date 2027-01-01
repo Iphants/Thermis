@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -14,7 +15,7 @@ import (
 
 type PlaybookRule struct {
 	RuleID           string         `json:"rule_id"`
-	Title 			 string 		`json:"title,omitempty"`
+	Title            string         `json:"title,omitempty"`
 	Topic            string         `json:"topic"`
 	Mode             string         `json:"mode"`
 	Keywords         []string       `json:"keywords"`
@@ -25,6 +26,16 @@ type PlaybookRule struct {
 	Severity         types.Severity `json:"severity"`
 	Description      string         `json:"description"`
 	ProposedTemplate string         `json:"proposed_template"`
+}
+
+// Playbook is the envelope for a named, customisable rule set.
+// A bare JSON array of rules is still accepted for backward compatibility.
+type Playbook struct {
+	ID          string         `json:"id"`
+	Title       string         `json:"title,omitempty"`
+	Description string         `json:"description,omitempty"`
+	Version     string         `json:"version,omitempty"`
+	Rules       []PlaybookRule `json:"rules"`
 }
 
 type LimitResult struct {
@@ -60,15 +71,42 @@ var (
 )
 
 func LoadPlaybook(path string) ([]PlaybookRule, error) {
+	pb, err := LoadPlaybookFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return pb.Rules, nil
+}
+
+// LoadPlaybookFile accepts either the named-playbook envelope
+// ({"id","title","description","version","rules":[...]}) or the legacy bare
+// array. Missing id/title is derived from the file name.
+func LoadPlaybookFile(path string) (Playbook, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("read playbook %s: %w", path, err)
+		return Playbook{}, fmt.Errorf("read playbook %s: %w", path, err)
 	}
-	var rules []PlaybookRule
-	if err := json.Unmarshal(data, &rules); err != nil {
-		return nil, fmt.Errorf("parse playbook %s: %w", path, err)
+	var pb Playbook
+	if strings.HasPrefix(strings.TrimSpace(string(data)), "[") {
+		if err := json.Unmarshal(data, &pb.Rules); err != nil {
+			return Playbook{}, fmt.Errorf("parse playbook %s: %w", path, err)
+		}
+	} else {
+		if err := json.Unmarshal(data, &pb); err != nil {
+			return Playbook{}, fmt.Errorf("parse playbook %s: %w", path, err)
+		}
 	}
-	return rules, nil
+	if strings.TrimSpace(pb.ID) == "" {
+		base := filepath.Base(path)
+		pb.ID = strings.TrimSuffix(base, filepath.Ext(base))
+	}
+	if strings.TrimSpace(pb.Title) == "" {
+		pb.Title = pb.ID
+	}
+	if pb.Rules == nil {
+		pb.Rules = []PlaybookRule{}
+	}
+	return pb, nil
 }
 
 func CekPlaybook(clause types.Clause, rules []PlaybookRule) []PlaybookRule {

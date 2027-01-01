@@ -277,3 +277,53 @@ func TestHTTP_DecisionWorksWhileStreaming(t *testing.T) {
 	close(releaseLLM)
 	<-done
 }
+
+func TestHTTP_PlaybooksEndpointAndSelectionValidation(t *testing.T) {
+	rules, err := tools.LoadPlaybook("../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := llm.Config{BaseURL: "http://127.0.0.1:1/v1", Model: "offline-test"}
+	a := agent.New(rules, llm.NewClient(cfg))
+	srv := &server{
+		sessions:        make(map[string]*reviewSession),
+		agent:           a,
+		agents:          map[string]*agent.Agent{"umum-jasa": a},
+		playbooks:       []playbookInfo{{ID: "umum-jasa", Title: "Perjanjian Jasa / Pengadaan Umum", Version: "1.0", RuleCount: len(rules)}},
+		defaultPlaybook: "umum-jasa",
+		llmCfg:          cfg,
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/playbooks", srv.handlePlaybooks)
+	mux.HandleFunc("POST /api/review/text", srv.handleReviewText)
+
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest("GET", "/api/playbooks", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("playbooks endpoint status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var got struct {
+		Default   string         `json:"default"`
+		Playbooks []playbookInfo `json:"playbooks"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("playbooks response not JSON: %v", err)
+	}
+	if got.Default != "umum-jasa" || len(got.Playbooks) != 1 || got.Playbooks[0].RuleCount != len(rules) {
+		t.Fatalf("unexpected playbooks response: %+v", got)
+	}
+
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest("POST", "/api/review/text", strings.NewReader(`{"filename":"x.txt","text":"PASAL 1 - UJI\nIsi uji.","playbook_id":"tidak-ada"}`))
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("unknown playbook should be 400, got %d body=%s", rec.Code, rec.Body.String())
+	}
+
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest("POST", "/api/review/text", strings.NewReader(`{"filename":"x.txt","text":"PASAL 1 - UJI\nIsi uji.","playbook_id":"umum-jasa"}`))
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("known playbook should be 200, got %d body=%s", rec.Code, rec.Body.String())
+	}
+}
