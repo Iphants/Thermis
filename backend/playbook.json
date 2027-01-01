@@ -1,103 +1,336 @@
 {
   "id": "umum-jasa",
   "title": "Perjanjian Jasa / Pengadaan Umum",
-  "description": "Playbook umum untuk perjanjian jasa dan pengadaan. Aturan dapat disesuaikan per bisnis.",
-  "version": "1.0",
+  "description": "Playbook umum untuk perjanjian jasa dan pengadaan: 19 aturan, termasuk keberpihakan kantor (pembayar/penerima pembayaran), ruang lingkup, legalitas, indemnitas, pajak, audit, pengalihan, sengketa, dan masa perbaikan.",
+  "version": "2.0",
   "rules": [
-  {
-    "rule_id": "PB-01",
-    "topic": "Pembayaran",
-    "mode": "deterministic_days",
-    "keywords": ["pembayaran", "invoice", "tagihan", "hari kalender", "hari kerja"],
-    "max_days": 30,
-    "severity": "high",
-    "description": "Termin pembayaran tidak boleh melebihi 30 hari kalender setelah invoice lengkap diterima.",
-    "proposed_template": "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima."
-  },
-  {
-    "rule_id": "PB-02",
-    "topic": "Denda Keterlambatan",
-    "mode": "deterministic_percent",
-    "keywords": ["denda", "keterlambatan", "terlambat", "penalti"],
-    "max_percent": 5,
-    "severity": "medium",
-    "description": "Batas kumulatif denda keterlambatan tidak boleh melebihi 5% dari nilai pekerjaan.",
-    "proposed_template": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat."
-  },
-  {
-    "rule_id": "PB-03",
-    "topic": "Batas Tanggung Jawab",
-    "mode": "llm",
-    "keywords": ["ganti rugi", "tanggung jawab", "liability", "tidak terbatas", "seluruh kerugian"],
-    "severity": "high",
-    "description": "Kewajiban ganti rugi tidak boleh tanpa batas (unlimited liability); harus dibatasi sebesar nilai kontrak.",
-    "proposed_template": "Total tanggung jawab ganti rugi masing-masing pihak dibatasi maksimal sebesar 100% dari nilai kontrak yang dibayarkan dalam 12 bulan terakhir."
-  },
-  {
-    "rule_id": "PB-04",
-    "topic": "Perpanjangan Otomatis",
-    "mode": "deterministic_months",
-    "keywords": ["perpanjangan otomatis", "diperpanjang secara otomatis", "auto-renewal"],
-    "max_months": 0,
-    "severity": "medium",
-    "description": "Perjanjian tidak boleh diperpanjang otomatis tanpa persetujuan tertulis kedua pihak.",
-    "proposed_template": "Perpanjangan perjanjian dilakukan berdasarkan kesepakatan tertulis Para Pihak paling lambat 30 hari sebelum berakhirnya jangka waktu."
-  },
-  {
-    "rule_id": "PB-05",
-    "topic": "Pemberitahuan Terminasi",
-    "mode": "deterministic_days",
-    "keywords": ["pengakhiran", "terminasi", "memutuskan perjanjian", "pemberitahuan tertulis"],
-    "min_days": 30,
-    "severity": "medium",
-    "description": "Pengakhiran sepihak untuk kenyamanan wajib memberi pemberitahuan tertulis minimal 30 hari sebelumnya.",
-    "proposed_template": "Masing-masing Pihak dapat mengakhiri perjanjian dengan pemberitahuan tertulis minimal 30 (tiga puluh) hari kalender sebelumnya."
-  },
-  {
-    "rule_id": "PB-06",
-    "topic": "Hukum yang Berlaku",
-    "mode": "llm",
-    "keywords": ["hukum yang berlaku", "yurisdiksi", "governing law", "singapura", "arbitrase"],
-    "severity": "high",
-    "description": "Hukum yang berlaku wajib Hukum Republik Indonesia.",
-    "proposed_template": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia."
-  },
-  {
-    "rule_id": "PB-07",
-    "topic": "Perlindungan Data Pribadi",
-    "mode": "llm",
-    "keywords": ["data pribadi", "kerahasiaan", "pdp", "informasi rahasia"],
-    "severity": "high",
-    "description": "Kontrak yang memproses data pribadi harus memuat kewajiban keamanan dan kepatuhan UU PDP.",
-    "proposed_template": "Para Pihak wajib menjaga kerahasiaan dan memproses data pribadi sesuai ketentuan Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022)."
-  },
-  {
-    "rule_id": "PB-08",
-    "topic": "Hak Kekayaan Intelektual",
-    "mode": "llm",
-    "keywords": ["hak kekayaan intelektual", "hki", "kepemilikan", "hasil kerja", "deliverable"],
-    "severity": "medium",
-    "description": "Hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa.",
-    "proposed_template": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia."
-  },
-  {
-    "rule_id": "PB-09",
-    "topic": "Keadaan Kahar (Force Majeure)",
-    "mode": "deterministic_days",
-    "keywords": ["force majeure", "keadaan kahar", "bencana"],
-    "max_days": 14,
-    "severity": "low",
-    "description": "Pemberitahuan keadaan kahar wajib disampaikan paling lambat 14 hari kalender sejak kejadian.",
-    "proposed_template": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan secara tertulis paling lambat 14 (empat belas) hari kalender sejak terjadinya peristiwa."
-  },
-  {
-    "rule_id": "PB-10",
-    "topic": "Tanggal Berlaku",
-    "mode": "deterministic_date",
-    "keywords": ["berlaku sejak", "berakhir pada", "tanggal", "jangka waktu"],
-    "severity": "low",
-    "description": "Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
-    "proposed_template": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak."
-  }
+    {
+      "rule_id": "PB-01",
+      "topic": "Pembayaran",
+      "mode": "deterministic_days",
+      "keywords": [
+        "pembayaran",
+        "invoice",
+        "tagihan"
+      ],
+      "max_days": 30,
+      "severity": "high",
+      "description": "Termin pembayaran tidak boleh melebihi 30 hari kalender setelah invoice lengkap diterima.",
+      "proposed_template": "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima.",
+      "sifat": "preferensi_kantor",
+      "varian_posisi": {
+        "pembayar": {
+          "min_days": 30,
+          "day_basis": "kerja",
+          "severity": "high",
+          "description": "Kantor sebagai pembayar: waktu pembayaran paling singkat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah Senin sampai Jumat, di luar hari libur nasional. Hitungan hari kerja memberi waktu lebih panjang daripada hari kalender.",
+          "proposed_template": "Pembayaran dilakukan paling lambat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah hari Senin sampai dengan Jumat, tidak termasuk hari libur nasional."
+        },
+        "penerima_pembayaran": {
+          "max_days": 30,
+          "day_basis": "kalender",
+          "severity": "high",
+          "description": "Kantor sebagai penerima pembayaran: jatuh tempo paling lama 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, dihitung sejak invoice diterbitkan.",
+          "proposed_template": "Pembayaran dilakukan dalam 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, terhitung sejak tanggal invoice diterbitkan."
+        }
+      }
+    },
+    {
+      "rule_id": "PB-02",
+      "topic": "Denda Keterlambatan",
+      "mode": "deterministic_percent",
+      "keywords": [
+        "denda",
+        "penalti"
+      ],
+      "max_percent": 5,
+      "severity": "medium",
+      "description": "Batas kumulatif denda keterlambatan tidak boleh melebihi 5% dari nilai pekerjaan.",
+      "proposed_template": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-03",
+      "topic": "Batas Tanggung Jawab",
+      "mode": "llm",
+      "keywords": [
+        "ganti rugi",
+        "tanggung jawab",
+        "liability",
+        "tidak terbatas",
+        "seluruh kerugian"
+      ],
+      "severity": "high",
+      "description": "Kewajiban ganti rugi tidak boleh tanpa batas (unlimited liability); harus dibatasi sebesar nilai kontrak.",
+      "proposed_template": "Total tanggung jawab ganti rugi masing-masing pihak dibatasi maksimal sebesar 100% dari nilai kontrak yang dibayarkan dalam 12 bulan terakhir.",
+      "sifat": "preferensi_kantor",
+      "dasar_hukum": [
+        "KUHPerdata Pasal 1243-1247 (ganti rugi karena wanprestasi)"
+      ]
+    },
+    {
+      "rule_id": "PB-04",
+      "topic": "Perpanjangan Otomatis",
+      "mode": "deterministic_months",
+      "keywords": [
+        "perpanjangan otomatis",
+        "diperpanjang secara otomatis",
+        "diperpanjang dengan sendirinya",
+        "diperbarui dengan sendirinya",
+        "diperbaharui secara otomatis",
+        "auto-renewal"
+      ],
+      "max_months": 0,
+      "severity": "medium",
+      "description": "Perjanjian tidak boleh diperpanjang otomatis tanpa persetujuan tertulis kedua pihak; perpanjangan harus atas kesepakatan.",
+      "proposed_template": "Perpanjangan perjanjian dilakukan berdasarkan kesepakatan tertulis Para Pihak paling lambat 30 hari sebelum berakhirnya jangka waktu.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-05",
+      "topic": "Pemberitahuan Terminasi",
+      "mode": "deterministic_days",
+      "keywords": [
+        "pengakhiran",
+        "pengakhiran perjanjian",
+        "terminasi",
+        "memutuskan perjanjian"
+      ],
+      "min_days": 30,
+      "severity": "medium",
+      "description": "Pengakhiran sepihak untuk kenyamanan wajib memberi pemberitahuan tertulis minimal 30 hari sebelumnya.",
+      "proposed_template": "Masing-masing Pihak dapat mengakhiri perjanjian dengan pemberitahuan tertulis minimal 30 (tiga puluh) hari kalender sebelumnya.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-06",
+      "topic": "Hukum yang Berlaku",
+      "mode": "llm",
+      "keywords": [
+        "hukum yang berlaku",
+        "yurisdiksi",
+        "governing law",
+        "singapura",
+        "arbitrase"
+      ],
+      "severity": "high",
+      "description": "Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+      "proposed_template": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+      "sifat": "preferensi_kantor",
+      "dasar_hukum": [
+        "KUHPerdata Pasal 1338 (kebebasan berkontrak)"
+      ]
+    },
+    {
+      "rule_id": "PB-07",
+      "topic": "Perlindungan Data Pribadi",
+      "mode": "llm",
+      "keywords": [
+        "data pribadi",
+        "pemrosesan data pribadi",
+        "pelindungan data pribadi",
+        "pdp"
+      ],
+      "severity": "high",
+      "description": "Kontrak yang memproses data pribadi harus memuat kewajiban keamanan dan kepatuhan UU PDP.",
+      "proposed_template": "Para Pihak wajib menjaga kerahasiaan dan memproses data pribadi sesuai ketentuan Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022).",
+      "sifat": "wajib_hukum",
+      "dasar_hukum": [
+        "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi"
+      ]
+    },
+    {
+      "rule_id": "PB-08",
+      "topic": "Hak Kekayaan Intelektual",
+      "mode": "llm",
+      "keywords": [
+        "hak kekayaan intelektual",
+        "hki",
+        "kepemilikan",
+        "hasil kerja",
+        "deliverable"
+      ],
+      "severity": "medium",
+      "description": "Hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa.",
+      "proposed_template": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-09",
+      "topic": "Keadaan Kahar (Force Majeure)",
+      "mode": "deterministic_days",
+      "keywords": [
+        "force majeure",
+        "keadaan kahar",
+        "bencana"
+      ],
+      "max_days": 14,
+      "severity": "low",
+      "description": "Pemberitahuan keadaan kahar wajib disampaikan paling lambat 14 hari kalender sejak kejadian.",
+      "proposed_template": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan secara tertulis paling lambat 14 (empat belas) hari kalender sejak terjadinya peristiwa.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-10",
+      "topic": "Tanggal Berlaku",
+      "mode": "deterministic_date",
+      "keywords": [
+        "berlaku sejak",
+        "berakhir pada"
+      ],
+      "severity": "low",
+      "description": "Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+      "proposed_template": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+      "sifat": "preferensi_kantor"
+    },
+    {
+      "rule_id": "PB-11",
+      "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+      "mode": "llm",
+      "keywords": [
+        "ruang lingkup",
+        "lingkup pekerjaan",
+        "lingkup kerja",
+        "deliverable",
+        "perubahan pekerjaan",
+        "pekerjaan tambahan",
+        "perubahan lingkup"
+      ],
+      "severity": "high",
+      "sifat": "preferensi_kantor",
+      "description": "Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+      "proposed_template": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak."
+    },
+    {
+      "rule_id": "PB-12",
+      "topic": "Legalitas dan Kewenangan Para Pihak",
+      "mode": "llm",
+      "keywords": [
+        "mewakili",
+        "surat kuasa",
+        "kewenangan",
+        "anggaran dasar",
+        "pengurus",
+        "kapasitas hukum"
+      ],
+      "severity": "high",
+      "sifat": "wajib_hukum",
+      "dasar_hukum": [
+        "KUHPerdata Pasal 1320 (syarat sah perjanjian: kecakapan para pihak)"
+      ],
+      "description": "Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+      "proposed_template": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah."
+    },
+    {
+      "rule_id": "PB-13",
+      "topic": "Kerahasiaan",
+      "mode": "llm",
+      "keywords": [
+        "kerahasiaan",
+        "informasi rahasia",
+        "rahasia dagang",
+        "confidential"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Kewajiban kerahasiaan harus timbal balik, dibatasi pada informasi yang memang rahasia, memiliki pengecualian wajar (informasi publik atau diwajibkan hukum), dan jangka waktu wajar. Tolak kewajiban merahasiakan segalanya secara sepihak tanpa batas waktu.",
+      "proposed_template": "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum."
+    },
+    {
+      "rule_id": "PB-14",
+      "topic": "Pajak dan Pemotongan",
+      "mode": "llm",
+      "keywords": [
+        "pajak",
+        "ppn",
+        "pajak pertambahan nilai",
+        "pph",
+        "pemotongan pajak"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Harga dan kewajiban pajak harus tegas: apakah harga termasuk PPN, siapa yang memotong PPh, dan faktur pajak yang sah. Jangan menyetujui menanggung seluruh pajak pihak lain atau pajak yang dasar penghitungannya tidak jelas.",
+      "proposed_template": "Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah."
+    },
+    {
+      "rule_id": "PB-15",
+      "topic": "Indemnitas dan Tuntutan Pihak Ketiga",
+      "mode": "llm",
+      "keywords": [
+        "indemnifikasi",
+        "membebaskan",
+        "klaim pihak ketiga",
+        "tuntutan pihak ketiga",
+        "mengganti kerugian pihak ketiga"
+      ],
+      "severity": "high",
+      "sifat": "preferensi_kantor",
+      "description": "Kewajiban membela dan mengganti kerugian (indemnity) harus terbatas pada kerugian yang disebabkan kesalahan atau kelalaian pihak yang wajib mengganti. Jangan menerima kewajiban membebaskan pihak lain dari seluruh tuntutan pihak ketiga tanpa batas.",
+      "proposed_template": "Setiap Pihak wajib membela dan membebaskan Pihak lain dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pihak tersebut, terbatas pada kerugian yang secara langsung disebabkan olehnya."
+    },
+    {
+      "rule_id": "PB-16",
+      "topic": "Hak Audit dan Pemeriksaan",
+      "mode": "llm",
+      "keywords": [
+        "audit",
+        "pemeriksaan",
+        "mengaudit",
+        "akses pemeriksaan"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Hak audit harus wajar: pemberitahuan tertulis sebelumnya, dilakukan pada jam kerja, menjaga kerahasiaan, dan terbatas pada dokumen yang relevan. Tolak hak pemeriksaan tanpa batas atau tanpa pemberitahuan yang mengganggu operasional.",
+      "proposed_template": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan."
+    },
+    {
+      "rule_id": "PB-17",
+      "topic": "Subkontrak dan Pengalihan",
+      "mode": "llm",
+      "keywords": [
+        "subkontrak",
+        "subkontraktor",
+        "pengalihan",
+        "mengalihkan hak",
+        "mengalihkan kewajiban",
+        "mengalihkan sebagian pekerjaan"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Penyedia tidak boleh mengalihkan hak/kewajiban atau mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya. Penyedia tetap bertanggung jawab atas pekerjaan subkontraktor.",
+      "proposed_template": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor."
+    },
+    {
+      "rule_id": "PB-18",
+      "topic": "Penyelesaian Sengketa",
+      "mode": "llm",
+      "keywords": [
+        "sengketa",
+        "perselisihan",
+        "musyawarah",
+        "arbitrase",
+        "pengadilan negeri",
+        "forum penyelesaian sengketa"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Aturan ini menilai forum penyelesaian sengketa. Forum harus jelas, berwenang, dan terjangkau secara wajar (pengadilan Indonesia atau arbitrase Indonesia). Forum asing yang mahal atau tidak berwenang adalah risiko tinggi. Aturan ini tidak mewajibkan musyawarah terlebih dahulu.",
+      "proposed_template": "Setiap sengketa diselesaikan melalui Pengadilan Negeri yang berwenang di Indonesia."
+    },
+    {
+      "rule_id": "PB-19",
+      "topic": "Wanprestasi dan Masa Perbaikan",
+      "mode": "llm",
+      "keywords": [
+        "wanprestasi",
+        "cidera janji",
+        "masa perbaikan",
+        "kesempatan untuk memperbaiki"
+      ],
+      "severity": "medium",
+      "sifat": "preferensi_kantor",
+      "description": "Sebelum mengakhiri Perjanjian karena wanprestasi, pihak yang tidak memenuhi kewajiban harus diberi pemberitahuan tertulis dan kesempatan memperbaiki dalam jangka waktu wajar. Jangan menyetujui pengakhiran seketika tanpa perbaikan atau tanpa pembayaran pekerjaan yang telah dilakukan.",
+      "proposed_template": "Jika salah satu Pihak melanggar Perjanjian ini, Pihak lain wajib memberikan pemberitahuan tertulis yang memuat uraian pelanggaran dan memberi kesempatan 30 (tiga puluh) hari kalender untuk memperbaikinya. Setelah jangka waktu tersebut tetap tidak diperbaiki, Pihak yang tidak bersalah dapat mengakhiri Perjanjian."
+    }
   ]
 }

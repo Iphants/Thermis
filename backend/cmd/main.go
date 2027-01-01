@@ -228,11 +228,16 @@ func (s *server) handleReviewDocx(w http.ResponseWriter, r *http.Request) {
 	if playbookID == "" {
 		playbookID = strings.TrimSpace(r.URL.Query().Get("playbook_id"))
 	}
+	posisi := strings.TrimSpace(r.FormValue("posisi_kantor"))
+	if posisi == "" {
+		posisi = strings.TrimSpace(r.URL.Query().Get("posisi_kantor"))
+	}
 	ag, err := s.agentFor(playbookID)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	ag = ag.WithPosition(posisi)
 	file, header, err := r.FormFile("file")
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "field file (.docx) wajib diisi"})
@@ -253,9 +258,10 @@ func (s *server) handleReviewDocx(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handleReviewText(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Filename   string `json:"filename"`
-		Text       string `json:"text"`
-		PlaybookID string `json:"playbook_id"`
+		Filename     string `json:"filename"`
+		Text         string `json:"text"`
+		PlaybookID   string `json:"playbook_id"`
+		PosisiKantor string `json:"posisi_kantor"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 2<<20)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON tidak valid"})
@@ -274,6 +280,7 @@ func (s *server) handleReviewText(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	ag = ag.WithPosition(body.PosisiKantor)
 
 	s.streamReview(w, r, name, func(sessionID string, emit agent.EmitFunc) (*agent.ReviewOutput, error) {
 		return ag.ReviewFromText(r.Context(), sessionID, name, body.Text, emit)
@@ -282,8 +289,9 @@ func (s *server) handleReviewText(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handleReviewGDocsURL(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		URL        string `json:"url"`
-		PlaybookID string `json:"playbook_id"`
+		URL          string `json:"url"`
+		PlaybookID   string `json:"playbook_id"`
+		PosisiKantor string `json:"posisi_kantor"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON tidak valid"})
@@ -294,6 +302,7 @@ func (s *server) handleReviewGDocsURL(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	ag = ag.WithPosition(body.PosisiKantor)
 	rawURL := strings.TrimSpace(body.URL)
 	m := gdocsURLRe.FindStringSubmatch(rawURL)
 	if m == nil {

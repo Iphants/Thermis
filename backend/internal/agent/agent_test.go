@@ -92,3 +92,37 @@ func TestReviewFromText_LLMGarbageFallsBackHonesty(t *testing.T) {
 		t.Fatalf("unexpected AskClause fallback: ans=%q rev=%q err=%v", ans, rev, err)
 	}
 }
+
+func TestReviewFromText_AmbiguousNumberAndAutoRenewalSynonym(t *testing.T) {
+	rules, err := tools.LoadPlaybook("../../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// LLM tidak boleh dipanggil untuk dua klausul deterministik ini.
+	ag := New(rules, llm.NewClient(llm.Config{BaseURL: "http://127.0.0.1:1/v1", Model: "unused"}))
+
+	out, err := ag.ReviewFromText(context.Background(), "s-gap", "gap.txt",
+		"PASAL 1 - PEMBAYARAN\nPembayaran dilakukan segera setelah invoice diterima.\nPASAL 2 - PERPANJANGAN\nPerjanjian akan diperbarui dengan sendirinya tanpa pemberitahuan.",
+		func(types.StreamEvent) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	byRule := map[string]types.Suggestion{}
+	for _, s := range out.Suggestions {
+		byRule[s.RuleID] = s
+	}
+	pb01, ok := byRule["PB-01"]
+	if !ok {
+		t.Fatal("expected PB-01 gap suggestion for 'segera' clause")
+	}
+	if !pb01.Uncertain || pb01.Source != "deterministic_gap" {
+		t.Fatalf("expected uncertain deterministic_gap, got %+v", pb01)
+	}
+	pb04, ok := byRule["PB-04"]
+	if !ok {
+		t.Fatal("expected PB-04 for 'diperbarui dengan sendirinya'")
+	}
+	if pb04.Uncertain {
+		t.Fatalf("PB-04 synonym should be a direct violation, got %+v", pb04)
+	}
+}

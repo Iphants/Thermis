@@ -1,5 +1,8 @@
 # Kontrak Dummy v0.1 — Draf untuk Pengujian
 
+> **Warisan (legacy) playbook v1 (10 aturan).** Untuk pengujian playbook v2.0 (19 aturan)
+> gunakan `../simulasi_v1/`, `../STANDAR_UJI_v1.md`, dan `../HASIL_UJI_v1.md`.
+
 Dibuat 1 Januari 2027 sebagai bahan awal role 3. **Semua pihak, nama, alamat, nomor,
 dan tanggal fiktif.** Jangan menambahkan data pribadi nyata.
 

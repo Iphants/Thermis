@@ -14,18 +14,67 @@ import (
 )
 
 type PlaybookRule struct {
-	RuleID           string         `json:"rule_id"`
-	Title            string         `json:"title,omitempty"`
-	Topic            string         `json:"topic"`
-	Mode             string         `json:"mode"`
-	Keywords         []string       `json:"keywords"`
+	RuleID           string                     `json:"rule_id"`
+	Title            string                     `json:"title,omitempty"`
+	Topic            string                     `json:"topic"`
+	Mode             string                     `json:"mode"`
+	Keywords         []string                   `json:"keywords"`
+	MaxDays          *int                       `json:"max_days,omitempty"`
+	MinDays          *int                       `json:"min_days,omitempty"`
+	MaxPercent       *float64                   `json:"max_percent,omitempty"`
+	MaxMonths        *int                       `json:"max_months,omitempty"`
+	DayBasis         string                     `json:"day_basis,omitempty"`
+	Severity         types.Severity             `json:"severity"`
+	Description      string                     `json:"description"`
+	ProposedTemplate string                     `json:"proposed_template"`
+	Sifat            string                     `json:"sifat,omitempty"`
+	DasarHukum       []string                   `json:"dasar_hukum,omitempty"`
+	VarianPosisi     map[string]PositionVariant `json:"varian_posisi,omitempty"`
+}
+
+// PositionVariant overrides a rule for a specific company position
+// ("pembayar" = kantor ditagih, "penerima_pembayaran" = kantor menagih).
+// Numeric fields replace the base rule's thresholds; nil clears that threshold.
+type PositionVariant struct {
 	MaxDays          *int           `json:"max_days,omitempty"`
 	MinDays          *int           `json:"min_days,omitempty"`
 	MaxPercent       *float64       `json:"max_percent,omitempty"`
 	MaxMonths        *int           `json:"max_months,omitempty"`
-	Severity         types.Severity `json:"severity"`
-	Description      string         `json:"description"`
-	ProposedTemplate string         `json:"proposed_template"`
+	DayBasis         string         `json:"day_basis,omitempty"`
+	Severity         types.Severity `json:"severity,omitempty"`
+	Description      string         `json:"description,omitempty"`
+	ProposedTemplate string         `json:"proposed_template,omitempty"`
+}
+
+// ForPosition resolves the rule for the company's position. Unknown or empty
+// positions return the base rule unchanged (backward-compatible).
+func (r PlaybookRule) ForPosition(posisi string) PlaybookRule {
+	posisi = strings.ToLower(strings.TrimSpace(posisi))
+	if posisi == "" || len(r.VarianPosisi) == 0 {
+		return r
+	}
+	v, ok := r.VarianPosisi[posisi]
+	if !ok {
+		return r
+	}
+	out := r
+	out.MaxDays = v.MaxDays
+	out.MinDays = v.MinDays
+	out.MaxPercent = v.MaxPercent
+	out.MaxMonths = v.MaxMonths
+	if strings.TrimSpace(v.DayBasis) != "" {
+		out.DayBasis = v.DayBasis
+	}
+	if v.Severity != "" {
+		out.Severity = v.Severity
+	}
+	if strings.TrimSpace(v.Description) != "" {
+		out.Description = v.Description
+	}
+	if strings.TrimSpace(v.ProposedTemplate) != "" {
+		out.ProposedTemplate = v.ProposedTemplate
+	}
+	return out
 }
 
 // Playbook is the envelope for a named, customisable rule set.
@@ -41,6 +90,7 @@ type Playbook struct {
 type LimitResult struct {
 	Triggered bool   `json:"triggered"`
 	Violated  bool   `json:"violated"`
+	Uncertain bool   `json:"uncertain,omitempty"`
 	Quote     string `json:"quote"`
 	Summary   string `json:"summary"`
 	Reason    string `json:"reason"`
@@ -54,7 +104,7 @@ type DateCheckResult struct {
 }
 
 var (
-	daysRe      = regexp.MustCompile(`(?i)(\d{1,3})\s*(?:\([^)]*\)\s*)?hari`)
+	daysRe      = regexp.MustCompile(`(?i)(\d{1,3})\s*(?:\([^)]*\)\s*)?hari(?:\s+(kerja|kalender))?`)
 	monthsRe    = regexp.MustCompile(`(?i)(\d{1,2})\s*(?:\([^)]*\)\s*)?bulan`)
 	percentRe   = regexp.MustCompile(`(\d{1,3}(?:[.,]\d+)?)\s*%`)
 	isoDateRe   = regexp.MustCompile(`\b(\d{4}-\d{2}-\d{2})\b`)
@@ -109,13 +159,20 @@ func LoadPlaybookFile(path string) (Playbook, error) {
 	return pb, nil
 }
 
-func CekPlaybook(clause types.Clause, rules []PlaybookRule) []PlaybookRule {
+// CekPlaybook matches keywords and resolves each rule for the company
+// position when provided. Existing callers passing only two arguments keep
+// working with the base rules.
+func CekPlaybook(clause types.Clause, rules []PlaybookRule, posisi ...string) []PlaybookRule {
+	pos := ""
+	if len(posisi) > 0 {
+		pos = posisi[0]
+	}
 	text := strings.ToLower(clause.Heading + " " + clause.Text)
 	var matched []PlaybookRule
 	for _, r := range rules {
 		for _, kw := range r.Keywords {
 			if strings.Contains(text, strings.ToLower(kw)) {
-				matched = append(matched, r)
+				matched = append(matched, r.ForPosition(pos))
 				break
 			}
 		}
@@ -144,6 +201,21 @@ func checkDays(text string, rule PlaybookRule) LimitResult {
 	val, err := strconv.Atoi(m[1])
 	if err != nil {
 		return LimitResult{Summary: "angka hari tidak terbaca"}
+	}
+	basis := "kalender"
+	if len(m) > 2 && strings.ToLower(m[2]) != "" {
+		basis = strings.ToLower(m[2])
+	}
+	want := strings.ToLower(strings.TrimSpace(rule.DayBasis))
+	if want != "" && basis != want {
+		return LimitResult{
+			Triggered: true,
+			Violated:  true,
+			Uncertain: true,
+			Quote:     m[0],
+			Summary:   fmt.Sprintf("basis hari %s, preferensi hari %s", basis, want),
+			Reason:    fmt.Sprintf("Klausul memakai hitungan hari %s, sedangkan preferensi kantor adalah hari %s. Perlu verifikasi dampaknya. %s", basis, want, rule.Description),
+		}
 	}
 	if rule.MaxDays != nil && val > *rule.MaxDays {
 		return LimitResult{
@@ -221,12 +293,25 @@ func checkAutoRenewal(text string, rule PlaybookRule) LimitResult {
 	if rule.MaxMonths == nil || *rule.MaxMonths != 0 {
 		return LimitResult{Summary: "tidak ada pelanggaran auto-renewal"}
 	}
-	if !strings.Contains(lower, "perpanjangan otomatis") &&
-		!strings.Contains(lower, "diperpanjang secara otomatis") &&
-		!strings.Contains(lower, "auto-renewal") {
+	phrases := []string{
+		"perpanjangan otomatis",
+		"diperpanjang secara otomatis",
+		"diperpanjang dengan sendirinya",
+		"diperbarui dengan sendirinya",
+		"diperbaharui secara otomatis",
+		"auto-renewal",
+	}
+	found := ""
+	for _, p := range phrases {
+		if strings.Contains(lower, p) {
+			found = p
+			break
+		}
+	}
+	if found == "" {
 		return LimitResult{Summary: "tidak ada pelanggaran auto-renewal"}
 	}
-	quote := "perpanjangan otomatis"
+	quote := found
 	if m := monthsRe.FindStringSubmatch(text); m != nil {
 		quote = m[0]
 	}

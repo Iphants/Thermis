@@ -16,12 +16,22 @@ import (
 type EmitFunc func(types.StreamEvent) error
 
 type Agent struct {
-	rules []tools.PlaybookRule
-	llm   *llm.Client
+	rules    []tools.PlaybookRule
+	llm      *llm.Client
+	position string
 }
 
 func New(rules []tools.PlaybookRule, llmClient *llm.Client) *Agent {
 	return &Agent{rules: rules, llm: llmClient}
+}
+
+// WithPosition returns a shallow copy of the agent that evaluates position-
+// dependent rules for the company's role ("pembayar" or
+// "penerima_pembayaran"). Unknown positions leave the base rules intact.
+func (a *Agent) WithPosition(posisi string) *Agent {
+	cp := *a
+	cp.position = strings.ToLower(strings.TrimSpace(posisi))
+	return &cp
 }
 
 type ReviewOutput struct {
@@ -129,6 +139,7 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 			"model":           a.llm.Config().Model,
 			"redaction_count": red.Count(),
 			"total_clauses":   len(clauses),
+			"posisi_kantor":   a.position,
 		},
 	})
 	emitStep(types.ToolRedaksiLokal, "done", fmt.Sprintf("%d pasal", len(clauses)), fmt.Sprintf("%d entitas disamarkan", red.Count()))
@@ -152,7 +163,7 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 	for i, c := range clauses {
 		_ = emit(types.StreamEvent{Type: "clause", Data: c})
 
-		matched := tools.CekPlaybook(c, a.rules)
+		matched := tools.CekPlaybook(c, a.rules, a.position)
 		emitStep(types.ToolCekPlaybook, "done", c.ClauseID, fmt.Sprintf("%d aturan cocok", len(matched)))
 
 		for _, rule := range matched {
@@ -178,6 +189,23 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
 						Source:       "deterministic",
+						Uncertain:    res.Uncertain,
+					})
+				} else if !res.Triggered && rule.Mode != "deterministic_months" {
+					// The keyword matched but no measurable number was found.
+					// Do not stay silent: an undefined period/threshold is itself
+					// a risk that a legal officer should verify.
+					addSuggestion(types.Suggestion{
+						ClauseID:     c.ClauseID,
+						Quote:        truncate(c.Text, 120),
+						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
+						Reason:       fmt.Sprintf("Perlu verifikasi manual: aturan %s cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (%s). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.", rule.RuleID, res.Summary),
+						ProposedText: rule.ProposedTemplate,
+						Severity:     rule.Severity,
+						Source:       "deterministic_gap",
+						Uncertain:    true,
 					})
 				}
 
@@ -195,6 +223,19 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
 						Source:       "deterministic",
+						Uncertain:    true,
+					})
+				} else if len(res.FoundDates) == 0 {
+					addSuggestion(types.Suggestion{
+						ClauseID:     c.ClauseID,
+						Quote:        truncate(c.Text, 120),
+						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
+						Reason:       fmt.Sprintf("Perlu verifikasi manual: aturan %s cocok dengan klausul ini, tetapi tanggal terstruktur tidak ditemukan (%s). Pastikan tanggal berlaku dan berakhir dinyatakan jelas.", rule.RuleID, res.Summary),
+						ProposedText: rule.ProposedTemplate,
+						Severity:     rule.Severity,
+						Source:       "deterministic_gap",
 						Uncertain:    true,
 					})
 				}
@@ -253,9 +294,18 @@ type llmVerdict struct {
 }
 
 func (a *Agent) evalWithLLM(ctx context.Context, c types.Clause, redactedText string, rule tools.PlaybookRule) (*types.Suggestion, error) {
-	sys := "Asisten review kontrak berbasis bukti. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool). Set uncertain=true jika ragu."
-	user := fmt.Sprintf("ATURAN %s (%s): %s\nCONTOH: %s\n\nPASAL (%s):\n%s",
-		rule.RuleID, rule.Topic, rule.Description, rule.ProposedTemplate, c.Heading, redactedText)
+	sys := "Asisten review kontrak berbasis bukti. Nilai violated=true hanya bila ketentuan PASAL benar-benar bertentangan dengan ATURAN; ketentuan tambahan di luar cakupan ATURAN bukan pelanggaran (misalnya forum sengketa tidak dinilai oleh aturan tentang hukum yang berlaku). Jika PASAL ambigu, kurang informasi, atau tidak secara tegas melanggar, set violated=false dan uncertain=true. Jika sifat aturan preferensi_kantor, reason tidak boleh menyebut melanggar undang-undang. quote wajib disalin persis dari PASAL. Jangan mengarang nomor pasal atau putusan. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool)."
+	user := fmt.Sprintf("ATURAN %s (%s): %s\nUSULAN KALIMAT: %s", rule.RuleID, rule.Topic, rule.Description, rule.ProposedTemplate)
+	if rule.Sifat != "" {
+		user += "\nSIFAT ATURAN: " + rule.Sifat
+	}
+	if len(rule.DasarHukum) > 0 {
+		user += "\nDASAR HUKUM (konteks, jangan mengarang di luar ini): " + strings.Join(rule.DasarHukum, "; ")
+	}
+	if a.position != "" {
+		user += "\nPOSISI KANTOR: " + a.position
+	}
+	user += fmt.Sprintf("\n\nPASAL (%s):\n%s", c.Heading, redactedText)
 
 	raw, err := a.llm.CompleteJSON(ctx, sys, user)
 	if err != nil {

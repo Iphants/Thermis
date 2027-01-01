@@ -1,5 +1,10 @@
 # Bank Klausul Thermis — v0.1 (draf internal)
 
+> **Catatan 1 Jan 2027:** dokumen ini adalah bank awal untuk playbook v1 (PB-01..PB-10).
+> Playbook sekarang v2.0 dengan 19 aturan; lihat `PLAYBOOK_v2_RINGKASAN.md`, `STANDAR_UJI_v1.md`,
+> dan `HASIL_UJI_v1.md`. Bank ini tetap berguna sebagai contoh kalimat; aturan baru belum
+> semuanya punya padanan contoh di sini.
+
 **Tanggal:** 1 Januari 2027  
 **Status:** bahan mentah untuk playbook; **belum final, belum diverifikasi legal officer**  
 **Aturan angka:** mengikuti `backend/playbook.json` versi commit `c90e94c` (PB-01 s.d. PB-10)
