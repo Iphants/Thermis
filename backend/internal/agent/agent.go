@@ -126,6 +126,7 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 
 	red := redactor.NewSession()
 	redacted := make([]string, len(clauses))
+	matchedIDs := make(map[string]bool)
 	for i, c := range clauses {
 		redacted[i] = red.Redact(c.Text)
 	}
@@ -165,6 +166,9 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 
 		matched := tools.CekPlaybook(c, a.rules, a.position)
 		emitStep(types.ToolCekPlaybook, "done", c.ClauseID, fmt.Sprintf("%d aturan cocok", len(matched)))
+		for _, rule := range matched {
+			matchedIDs[rule.RuleID] = true
+		}
 
 		for _, rule := range matched {
 			title := rule.Title
@@ -267,12 +271,42 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 		}
 	}
 
+	// Completeness check: rules marked wajib_ada should be present somewhere
+	// in the contract. Presence is detected by keyword matching above; a rule
+	// that never matched any clause is reported as a contract-level finding.
+	// ClauseID "kontrak" is a sentinel for "not attached to a specific clause".
+	missingCount := 0
+	for _, baseRule := range a.rules {
+		rule := baseRule.ForPosition(a.position)
+		if !rule.WajibAda || matchedIDs[rule.RuleID] {
+			continue
+		}
+		title := rule.Title
+		if strings.TrimSpace(title) == "" {
+			title = rule.Topic
+		}
+		missingCount++
+		addSuggestion(types.Suggestion{
+			ClauseID:     "kontrak",
+			Quote:        "",
+			RuleID:       rule.RuleID,
+			Title:        title,
+			Topic:        rule.Topic,
+			Reason:       fmt.Sprintf("Temuan kelengkapan: klausul wajib tentang %s tidak ditemukan dalam kontrak. %s", rule.Topic, rule.Description),
+			ProposedText: rule.ProposedTemplate,
+			Severity:     rule.Severity,
+			Source:       "missing_clause",
+			Uncertain:    true,
+		})
+	}
+
 	_ = emit(types.StreamEvent{
 		Type: "done",
 		Data: map[string]any{
 			"session_id":        sessionID,
 			"total_clauses":     len(clauses),
 			"total_suggestions": len(suggestions),
+			"missing_count":     missingCount,
 			"mode":              mode,
 		},
 	})

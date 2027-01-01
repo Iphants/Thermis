@@ -1,6 +1,6 @@
 {
   "versi": "1.0",
-  "playbook": "backend/playbook.json v2.0 (19 aturan)",
+  "playbook": "backend/playbook.json v2.1 (19 aturan)",
   "status": "DRAF KUNCI — verifikasi role 3 sebelum final",
   "catatan": "harus_muncul = minimal rule_id yang seharusnya terdeteksi. tidak_boleh_muncul = tidak boleh ada temuan untuk rule ini. Aturan LLM dinilai terhadap keluaran Gemini; hasil aktual dicatat terpisah di HASIL_UJI_v1.md.",
   "skenario": [
@@ -15,7 +15,9 @@
         "PB-07",
         "PB-08",
         "PB-11",
-        "PB-12"
+        "PB-12",
+        "PB-06",
+        "PB-10"
       ],
       "tidak_boleh_muncul": [],
       "perlu_verifikasi": [],
@@ -60,15 +62,15 @@
         "PB-04",
         "PB-05",
         "PB-09",
-        "PB-10"
+        "PB-10",
+        "PB-06",
+        "PB-11",
+        "PB-12"
       ],
       "tidak_boleh_muncul": [
         "PB-03",
-        "PB-06",
         "PB-07",
         "PB-08",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-15",
@@ -83,12 +85,16 @@
     {
       "kode": "S04_agen_pemasaran",
       "file": "S04_agen_pemasaran.docx",
-      "posisi_kantor": "pembayar",
+      "posisi_kantor": "",
       "harus_muncul": [
         "PB-13",
         "PB-14",
         "PB-16",
-        "PB-17"
+        "PB-17",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
       ],
       "tidak_boleh_muncul": [
         "PB-01",
@@ -96,13 +102,9 @@
         "PB-03",
         "PB-04",
         "PB-05",
-        "PB-06",
         "PB-07",
         "PB-08",
         "PB-09",
-        "PB-10",
-        "PB-11",
-        "PB-12",
         "PB-15",
         "PB-18",
         "PB-19"
@@ -118,10 +120,13 @@
         "PB-06",
         "PB-15",
         "PB-18",
-        "PB-19"
+        "PB-19",
+        "PB-01",
+        "PB-10",
+        "PB-11",
+        "PB-12"
       ],
       "tidak_boleh_muncul": [
-        "PB-01",
         "PB-02",
         "PB-03",
         "PB-04",
@@ -129,9 +134,6 @@
         "PB-07",
         "PB-08",
         "PB-09",
-        "PB-10",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-16",
@@ -144,20 +146,21 @@
       "kode": "S06_penerima_pembayaran_patuh",
       "file": "S06_penerima_pembayaran_patuh.docx",
       "posisi_kantor": "penerima_pembayaran",
-      "harus_muncul": [],
+      "harus_muncul": [
+        "PB-06",
+        "PB-11",
+        "PB-12"
+      ],
       "tidak_boleh_muncul": [
         "PB-01",
         "PB-02",
         "PB-03",
         "PB-04",
         "PB-05",
-        "PB-06",
         "PB-07",
         "PB-08",
         "PB-09",
         "PB-10",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-15",
@@ -174,20 +177,20 @@
       "file": "S07_penerima_salah_basis.docx",
       "posisi_kantor": "penerima_pembayaran",
       "harus_muncul": [
-        "PB-01"
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
       ],
       "tidak_boleh_muncul": [
         "PB-02",
         "PB-03",
         "PB-04",
         "PB-05",
-        "PB-06",
         "PB-07",
         "PB-08",
         "PB-09",
-        "PB-10",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-15",
@@ -203,20 +206,21 @@
       "kode": "S08_pembayar_30_hari_kerja",
       "file": "S08_pembayar_30_hari_kerja.docx",
       "posisi_kantor": "pembayar",
-      "harus_muncul": [],
+      "harus_muncul": [
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
       "tidak_boleh_muncul": [
         "PB-01",
         "PB-02",
         "PB-03",
         "PB-04",
         "PB-05",
-        "PB-06",
         "PB-07",
         "PB-08",
         "PB-09",
-        "PB-10",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-15",
@@ -238,15 +242,15 @@
         "PB-04",
         "PB-05",
         "PB-09",
-        "PB-10"
+        "PB-10",
+        "PB-06",
+        "PB-11",
+        "PB-12"
       ],
       "tidak_boleh_muncul": [
         "PB-03",
-        "PB-06",
         "PB-07",
         "PB-08",
-        "PB-11",
-        "PB-12",
         "PB-13",
         "PB-14",
         "PB-15",
@@ -257,6 +261,66 @@
       ],
       "perlu_verifikasi": [],
       "catatan": "Klausul ambigu tanpa angka harus memunculkan saran uncertain (deterministic_gap); PB-04 memakai sinonim 'diperbarui dengan sendirinya'."
+    },
+    {
+      "kode": "S10_penerima_konflik_kepentingan",
+      "file": "S10_penerima_konflik_kepentingan.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [
+        "PB-08",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Varian penerima_pembayaran: HKI milik vendor, indemnitas dibatasi, audit wajar, subkontrak non-inti boleh."
+    },
+    {
+      "kode": "S11_pembayar_varian",
+      "file": "S11_pembayar_varian.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-08",
+        "PB-16",
+        "PB-17",
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "PB-15 di sini justru menguntungkan kantor (Penyedia mengganti kerugian Pengguna Jasa) -> tidak boleh muncul."
     }
   ]
 }

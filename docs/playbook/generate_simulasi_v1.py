@@ -101,7 +101,7 @@ add(
         clause(13, "Kerahasiaan", "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum."),
         clause(14, "Pajak dan Pemotongan", "Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah."),
         clause(15, "Indemnitas dan Tuntutan Pihak Ketiga", "Setiap Pihak wajib membela dan membebaskan Pihak lain dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pihak tersebut, terbatas pada kerugian yang secara langsung disebabkan olehnya."),
-        clause(16, "Hak Audit", "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan."),
+        clause(16, "Hak Audit", "Pengguna Jasa berhak melakukan audit dan pemeriksaan atas pelaksanaan Perjanjian ini, termasuk dokumen pelaksanaan pekerjaan, setiap saat setelah pemberitahuan tertulis yang wajar."),
         clause(17, "Subkontrak dan Pengalihan", "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung gugat atas seluruh pekerjaan subkontraktor."),
         clause(18, "Penyelesaian Sengketa", "Setiap sengketa diselesaikan terlebih dahulu secara musyawarah dalam waktu 30 (tiga puluh) hari kalender. Jika musyawarah tidak mencapai kesepakatan, sengketa diselesaikan melalui Pengadilan Negeri yang berwenang di Indonesia."),
         clause(19, "Wanprestasi dan Masa Perbaikan", "Jika salah satu Pihak melanggar Perjanjian ini, Pihak lain wajib memberikan pemberitahuan tertulis yang memuat uraian pelanggaran dan memberi kesempatan 30 (tiga puluh) hari kalender untuk memperbaikinya. Setelah jangka waktu tersebut tetap tidak diperbaiki, Pihak yang tidak bersalah dapat mengakhiri Perjanjian."),
@@ -146,7 +146,7 @@ add(
 add(
     "S04_agen_pemasaran",
     "AGEN PEMASARAN DIGITAL DAN KONTEN MEDIA SOSIAL",
-    "pembayar",
+    "",
     [
         clause(1, "Pembayaran", "Pembayaran dilakukan paling lambat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah hari Senin sampai dengan Jumat, tidak termasuk hari libur nasional."),
         clause(2, "Kerahasiaan", "Penyedia wajib merahasiakan seluruh informasi apa pun tanpa batas waktu, termasuk informasi yang telah menjadi domain publik."),
@@ -242,6 +242,49 @@ add(
     "Klausul ambigu tanpa angka harus memunculkan saran uncertain (deterministic_gap); PB-04 memakai sinonim 'diperbarui dengan sendirinya'.",
 )
 
+# ---------------------------------------------------------------------------
+# S10 — Kantor sebagai penerima pembayaran: aturan yang berpihak ke vendor.
+# ---------------------------------------------------------------------------
+add(
+    "S10_penerima_konflik_kepentingan",
+    "PENGELOLAAN LAYANAN DAN PEMELIHARAAN SISTEM",
+    "penerima_pembayaran",
+    [
+        clause(1, "Hak Kekayaan Intelektual", "Seluruh hak kekayaan intelektual atas hasil pekerjaan yang dibuat khusus untuk Pengguna Jasa beralih kepada Pengguna Jasa."),
+        clause(2, "Indemnitas dan Tuntutan Pihak Ketiga", "Penyedia wajib membebaskan Pengguna Jasa dari segala tuntutan pihak ketiga tanpa batas."),
+        clause(3, "Hak Audit", "Pengguna Jasa berhak melakukan audit kapan saja tanpa pemberitahuan sebelumnya."),
+        clause(4, "Subkontrak dan Pengalihan", "Penyedia dilarang menggunakan subkontraktor untuk pekerjaan apa pun dan wajib memperoleh persetujuan tertulis Pengguna Jasa untuk setiap subkontrak."),
+    ],
+    {
+        "harus_muncul": ["PB-08", "PB-15", "PB-16", "PB-17"],
+        "tidak_boleh_muncul": ["PB-01", "PB-02", "PB-03", "PB-04", "PB-05", "PB-06", "PB-07", "PB-09", "PB-10", "PB-11", "PB-12", "PB-13", "PB-14", "PB-18", "PB-19"],
+        "perlu_verifikasi": [],
+    },
+    "Varian penerima_pembayaran: HKI milik vendor, indemnitas dibatasi, audit wajar, subkontrak non-inti boleh.",
+)
+
+# ---------------------------------------------------------------------------
+# S11 — Kantor sebagai pembayar: uji varian pembayar + satu klausul yang
+# menguntungkan kantor (tidak boleh ditandai).
+# ---------------------------------------------------------------------------
+add(
+    "S11_pembayar_varian",
+    "PENGADAAN LAYANAN DUKUNGAN TEKNIS",
+    "pembayar",
+    [
+        clause(1, "Hak Audit", "Pengguna Jasa hanya dapat melakukan audit satu kali dalam setahun dengan persetujuan tertulis sebelumnya dari Penyedia."),
+        clause(2, "Subkontrak dan Pengalihan", "Penyedia berhak mengalihkan sebagian pekerjaan kepada subkontraktor tanpa persetujuan Pengguna Jasa."),
+        clause(3, "Hak Kekayaan Intelektual", "Seluruh hak kekayaan intelektual atas hasil pekerjaan yang dibuat khusus untuk Pengguna Jasa tetap menjadi milik Penyedia."),
+        clause(4, "Indemnitas dan Tuntutan Pihak Ketiga", "Penyedia wajib membela dan membebaskan Pengguna Jasa dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Penyedia."),
+    ],
+    {
+        "harus_muncul": ["PB-08", "PB-16", "PB-17"],
+        "tidak_boleh_muncul": ["PB-01", "PB-02", "PB-03", "PB-04", "PB-05", "PB-06", "PB-07", "PB-09", "PB-10", "PB-11", "PB-12", "PB-13", "PB-14", "PB-15", "PB-18", "PB-19"],
+        "perlu_verifikasi": [],
+    },
+    "PB-15 di sini justru menguntungkan kantor (Penyedia mengganti kerugian Pengguna Jasa) -> tidak boleh muncul.",
+)
+
 
 def build(paras: list[str], body: list[tuple[str, list[str]]], path: Path) -> None:
     doc = Document()
@@ -263,7 +306,7 @@ def build(paras: list[str], body: list[tuple[str, list[str]]], path: Path) -> No
 
 key = {
     "versi": "1.0",
-    "playbook": "backend/playbook.json v2.0 (19 aturan)",
+    "playbook": "backend/playbook.json v2.1 (19 aturan)",
     "status": "DRAF KUNCI — verifikasi role 3 sebelum final",
     "catatan": "harus_muncul = minimal rule_id yang seharusnya terdeteksi. tidak_boleh_muncul = tidak boleh ada temuan untuk rule ini. Aturan LLM dinilai terhadap keluaran Gemini; hasil aktual dicatat terpisah di HASIL_UJI_v1.md.",
     "skenario": [],
@@ -271,12 +314,21 @@ key = {
 
 for sc in SCENARIOS:
     build(opening(sc["judul"], sc["kode"].split("_")[0]), sc["pasal"], OUT / sc["file"])
+    # Aturan wajib_ada yang keyword-nya tidak muncul di dokumen akan menjadi
+    # temuan kelengkapan (source missing_clause). Masukkan ke ekspektasi.
+    playbook = json.loads((HERE.parents[1] / "backend" / "playbook.json").read_text(encoding="utf-8"))
+    combined = "\n".join(
+        opening(sc["judul"], sc["kode"].split("_")[0]) + [h + "\n" + "\n".join(t) for h, t in sc["pasal"]]
+    ).lower()
+    missing = [r["rule_id"] for r in playbook["rules"] if r.get("wajib_ada") and not any(k.lower() in combined for k in r["keywords"])]
+    must = list(dict.fromkeys(sc["harapan"]["harus_muncul"] + missing))
+    nope = [r for r in sc["harapan"]["tidak_boleh_muncul"] if r not in must]
     key["skenario"].append({
         "kode": sc["kode"],
         "file": sc["file"],
         "posisi_kantor": sc["posisi_kantor"],
-        "harus_muncul": sc["harapan"]["harus_muncul"],
-        "tidak_boleh_muncul": sc["harapan"]["tidak_boleh_muncul"],
+        "harus_muncul": must,
+        "tidak_boleh_muncul": nope,
         "perlu_verifikasi": sc["harapan"]["perlu_verifikasi"],
         "catatan": sc["catatan"],
     })

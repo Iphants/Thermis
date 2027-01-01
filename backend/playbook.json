@@ -2,7 +2,7 @@
   "id": "umum-jasa",
   "title": "Perjanjian Jasa / Pengadaan Umum",
   "description": "Playbook umum untuk perjanjian jasa dan pengadaan: 19 aturan, termasuk keberpihakan kantor (pembayar/penerima pembayaran), ruang lingkup, legalitas, indemnitas, pajak, audit, pengalihan, sengketa, dan masa perbaikan.",
-  "version": "2.0",
+  "version": "2.1",
   "rules": [
     {
       "rule_id": "PB-01",
@@ -33,7 +33,8 @@
           "description": "Kantor sebagai penerima pembayaran: jatuh tempo paling lama 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, dihitung sejak invoice diterbitkan.",
           "proposed_template": "Pembayaran dilakukan dalam 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, terhitung sejak tanggal invoice diterbitkan."
         }
-      }
+      },
+      "wajib_ada": true
     },
     {
       "rule_id": "PB-02",
@@ -119,7 +120,8 @@
       "sifat": "preferensi_kantor",
       "dasar_hukum": [
         "KUHPerdata Pasal 1338 (kebebasan berkontrak)"
-      ]
+      ],
+      "wajib_ada": true
     },
     {
       "rule_id": "PB-07",
@@ -153,7 +155,13 @@
       "severity": "medium",
       "description": "Hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa.",
       "proposed_template": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia.",
-      "sifat": "preferensi_kantor"
+      "sifat": "preferensi_kantor",
+      "varian_posisi": {
+        "penerima_pembayaran": {
+          "description": "Kantor sebagai Penyedia (penerima pembayaran). Hak Kekayaan Intelektual atas hasil pekerjaan, metode, dan alat tetap milik Penyedia; Pengguna Jasa hanya memperoleh lisensi penggunaan hasil pekerjaan setelah pembayaran lunas. Klausul yang mengalihkan seluruh HKI hasil pekerjaan kepada Pengguna Jasa merugikan kantor.",
+          "proposed_template": "Hak Kekayaan Intelektual atas hasil pekerjaan tetap milik Penyedia. Pengguna Jasa memperoleh lisensi non-eksklusif dan tidak dapat dialihkan untuk menggunakan hasil pekerjaan setelah pembayaran lunas."
+        }
+      }
     },
     {
       "rule_id": "PB-09",
@@ -181,7 +189,8 @@
       "severity": "low",
       "description": "Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
       "proposed_template": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
-      "sifat": "preferensi_kantor"
+      "sifat": "preferensi_kantor",
+      "wajib_ada": true
     },
     {
       "rule_id": "PB-11",
@@ -199,7 +208,8 @@
       "severity": "high",
       "sifat": "preferensi_kantor",
       "description": "Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
-      "proposed_template": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak."
+      "proposed_template": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+      "wajib_ada": true
     },
     {
       "rule_id": "PB-12",
@@ -219,7 +229,8 @@
         "KUHPerdata Pasal 1320 (syarat sah perjanjian: kecakapan para pihak)"
       ],
       "description": "Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
-      "proposed_template": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah."
+      "proposed_template": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+      "wajib_ada": true
     },
     {
       "rule_id": "PB-13",
@@ -266,7 +277,17 @@
       "severity": "high",
       "sifat": "preferensi_kantor",
       "description": "Kewajiban membela dan mengganti kerugian (indemnity) harus terbatas pada kerugian yang disebabkan kesalahan atau kelalaian pihak yang wajib mengganti. Jangan menerima kewajiban membebaskan pihak lain dari seluruh tuntutan pihak ketiga tanpa batas.",
-      "proposed_template": "Setiap Pihak wajib membela dan membebaskan Pihak lain dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pihak tersebut, terbatas pada kerugian yang secara langsung disebabkan olehnya."
+      "proposed_template": "Setiap Pihak wajib membela dan membebaskan Pihak lain dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pihak tersebut, terbatas pada kerugian yang secara langsung disebabkan olehnya.",
+      "varian_posisi": {
+        "pembayar": {
+          "description": "Kantor sebagai Pengguna Jasa (pembayar). Klausul yang mewajibkan PENYEDIA membela dan mengganti kerugian Pengguna Jasa dari tuntutan pihak ketiga adalah menguntungkan kantor dan BUKAN pelanggaran. Pelanggaran bila Pengguna Jasa dibebani kewajiban membebaskan Penyedia dari tuntutan pihak ketiga tanpa batas atau tanpa kesalahan Pengguna Jasa.",
+          "proposed_template": "Penyedia wajib membela dan membebaskan Pengguna Jasa dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Penyedia dalam pelaksanaan Perjanjian ini."
+        },
+        "penerima_pembayaran": {
+          "description": "Kantor sebagai Penyedia (penerima pembayaran). Klausul yang mewajibkan Pengguna Jasa membela dan mengganti kerugian Penyedia dari tuntutan pihak ketiga adalah menguntungkan kantor dan BUKAN pelanggaran. Pelanggaran bila Penyedia dibebani kewajiban membebaskan Pengguna Jasa dari tuntutan pihak ketiga tanpa batas atau tanpa kesalahan Penyedia.",
+          "proposed_template": "Pengguna Jasa wajib membela dan membebaskan Penyedia dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pengguna Jasa dalam pelaksanaan Perjanjian ini."
+        }
+      }
     },
     {
       "rule_id": "PB-16",
@@ -281,7 +302,17 @@
       "severity": "medium",
       "sifat": "preferensi_kantor",
       "description": "Hak audit harus wajar: pemberitahuan tertulis sebelumnya, dilakukan pada jam kerja, menjaga kerahasiaan, dan terbatas pada dokumen yang relevan. Tolak hak pemeriksaan tanpa batas atau tanpa pemberitahuan yang mengganggu operasional.",
-      "proposed_template": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan."
+      "proposed_template": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan.",
+      "varian_posisi": {
+        "pembayar": {
+          "description": "Kantor sebagai Pengguna Jasa (pembayar). Hak audit yang luas atas Penyedia, termasuk dokumen pelaksanaan pekerjaan, menguntungkan kantor dan BUKAN pelanggaran. Pelanggaran bila hak audit kantor dibatasi secara tidak wajar, misalnya hanya sekali setahun, harus dengan izin berbelit, atau hanya atas laporan ringkas.",
+          "proposed_template": "Pengguna Jasa berhak melakukan audit dan pemeriksaan atas pelaksanaan Perjanjian ini, termasuk dokumen pelaksanaan pekerjaan, setiap saat setelah pemberitahuan tertulis yang wajar."
+        },
+        "penerima_pembayaran": {
+          "description": "Kantor sebagai Penyedia (penerima pembayaran). Hak audit Pengguna Jasa harus wajar: pemberitahuan tertulis sebelumnya, jam kerja, menjaga kerahasiaan, dan terbatas pada dokumen yang relevan. Hak audit kapan saja tanpa pemberitahuan atau tanpa batas merugikan kantor.",
+          "proposed_template": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan."
+        }
+      }
     },
     {
       "rule_id": "PB-17",
@@ -298,7 +329,13 @@
       "severity": "medium",
       "sifat": "preferensi_kantor",
       "description": "Penyedia tidak boleh mengalihkan hak/kewajiban atau mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya. Penyedia tetap bertanggung jawab atas pekerjaan subkontraktor.",
-      "proposed_template": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor."
+      "proposed_template": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
+      "varian_posisi": {
+        "penerima_pembayaran": {
+          "description": "Kantor sebagai Penyedia (penerima pembayaran). Penggunaan subkontraktor untuk pekerjaan non-inti adalah hak kantor dan menguntungkan, asalkan Penyedia tetap bertanggung jawab. Pelanggaran bila Penyedia dilarang menggunakan subkontraktor atau wajib mendapat persetujuan tertulis yang berbelit untuk setiap subkontrak.",
+          "proposed_template": "Penyedia berhak menggunakan subkontraktor untuk pekerjaan non-inti dengan pemberitahuan tertulis kepada Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor."
+        }
+      }
     },
     {
       "rule_id": "PB-18",

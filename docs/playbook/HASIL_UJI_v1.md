@@ -1,65 +1,76 @@
 # Hasil Uji Playbook Thermis v1
 
-**Tanggal run final:** 1 Januari 2027  
+**Tanggal run final:** 1 Januari 2027 — **2 run final** (17.16–17.24 dan 17.24–17.28 WIB); beberapa skenario diulang setelah perbaikan  
 **Model:** `gemini-3.1-flash-lite` (paid tier belum aktif; free tier, 15 request/menit)  
-**Server:** lokal port 18080, playbook `umum-jasa` v2.0 (19 aturan)  
-**Suite:** 9 kontrak sintetis `simulasi_v1/`  
+**Server:** lokal port 18080, playbook `umum-jasa` v2.1 (19 aturan)  
+**Suite:** 11 kontrak sintetis `simulasi_v1/`  
 **Sumber hasil mentah:** `simulasi_v1/hasil_uji_v1.json`
 
 ## Ringkasan
 
 | Metrik | Hasil |
 |---|---:|
-| TP | 28 |
+| TP | 72 |
 | FP | 0 |
 | FN | 0 |
 | Recall (semua `harus_muncul`) | 100% |
 | Presisi | 100% |
-| Panggilan LLM | 27 |
+| Panggilan LLM | 35 |
 | Error streaming | 0 |
 | Fallback "LLM tidak merespons" | 0 |
 | Rule PB-01..PB-19 yang terwakili | 19/19 |
+| Saran `missing_clause` | 37 |
+| Saran LLM | 20 |
+| Saran deterministik | 10 |
+| Saran `deterministic_gap` (ambiguous) | 5 |
 
-**Catatan:** angka 100% ini hanya untuk suite sintetis kecil ini, satu kali run final yang bersih. Jangan diklaim sebagai akurasi umum di proposal.
+**Catatan:** TP 72 berasal dari 11 kontrak sintetis. **Dua run final berturut-turut menghasilkan set `rule_id` yang identik untuk setiap skenario** (TP=72, FP=0, FN=0, 35 panggilan LLM, 0 fallback). Angka ini bukan klaim akurasi umum di proposal.
 
 ## Hasil per skenario
 
 | Kode | Posisi kantor | Harus muncul | Muncul | TP | FP | FN | Panggilan LLM | Uncertain | Durasi |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| S01_jasa_ti_pelanggaran | pembayar | 7 | 7 | 7 | 0 | 0 | 5 | 1 | 3.14 s |
-| S02_konsultan_patuh_semua | pembayar | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 10.22 s |
-| S03_kebersihan_deterministik | netral | 6 | 6 | 6 | 0 | 0 | 0 | 1 | 0.04 s |
-| S04_agen_pemasaran | pembayar | 4 | 4 | 4 | 0 | 0 | 4 | 0 | 2.54 s |
-| S05_event_organizer | pembayar | 4 | 4 | 4 | 0 | 0 | 4 | 0 | 2.99 s |
-| S06_penerima_pembayaran_patuh | penerima pembayaran | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.02 s |
-| S07_penerima_salah_basis | penerima pembayaran | 1 | 1 | 1 | 0 | 0 | 0 | 1 | 0.01 s |
-| S08_pembayar_30_hari_kerja | pembayar | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.01 s |
-| S09_ambiguitas_lunak | netral | 6 | 6 | 6 | 0 | 0 | 0 | 5 | 0.02 s |
+| S01_jasa_ti_pelanggaran | pembayar | 9 | 9 | 9 | 0 | 0 | 5 | 3 | 3.88 s |
+| S02_konsultan_patuh_semua | pembayar | 0 | 0 | 0 | 0 | 0 | 14 | 0 | 9.44 s |
+| S03_kebersihan_deterministik | netral | 9 | 9 | 9 | 0 | 0 | 0 | 4 | 0.03 s |
+| S04_agen_pemasaran | netral | 8 | 8 | 8 | 0 | 0 | 4 | 4 | 3.60 s |
+| S05_event_organizer | pembayar | 8 | 8 | 8 | 0 | 0 | 4 | 4 | 2.65 s |
+| S06_penerima_pembayaran_patuh | penerima pembayaran | 3 | 3 | 3 | 0 | 0 | 0 | 3 | 0.00 s |
+| S07_penerima_salah_basis | penerima pembayaran | 5 | 5 | 5 | 0 | 0 | 0 | 5 | 0.02 s |
+| S08_pembayar_30_hari_kerja | pembayar | 4 | 4 | 4 | 0 | 0 | 0 | 4 | 0.02 s |
+| S09_ambiguitas_lunak | netral | 9 | 9 | 9 | 0 | 0 | 0 | 8 | 0.02 s |
+| S10_penerima_konflik_kepentingan | penerima pembayaran | 9 | 9 | 9 | 0 | 0 | 4 | 5 | 2.75 s |
+| S11_pembayar_varian | pembayar | 8 | 8 | 8 | 0 | 0 | 4 | 5 | 3.21 s |
 
-- S07 `uncertain=true` karena klausul memakai **hari kerja** padahal kantor adalah penerima pembayaran (preferensinya hari kalender). S08 memakai kalimat yang sama tetapi posisi kantor pembayar → lolos. Ini menguji varian posisi PB-01.
-- S09 sekarang tertangkap seluruhnya: 5 saran `uncertain` dari jalur `deterministic_gap` + 1 pelanggaran PB-04 dari sinonim "diperbarui dengan sendirinya".
+Contoh isi temuan:
 
-## Yang diperbaiki karena tes (bukan cuma lulus di atas kertas)
+- S01: 7 temuan substantif + 2 temuan kelengkapan (PB-06, PB-10).
+- S07: PB-01 `uncertain=true` karena klausul memakai **hari kerja** padahal kantor penerima pembayaran (preferensinya hari kalender).
+- S08: kalimat sama, kantor pembayar → PB-01 lolos.
+- S09: 5 klausul ambigu jadi `deterministic_gap` + PB-04 auto-renewal dari sinonim "diperbarui dengan sendirinya".
+- S10: posisi penerima pembayaran → PB-08 (HKI), PB-15 (indemnitas), PB-16 (audit), PB-17 (subkontrak) ditandai; ditambah 5 temuan kelengkapan.
+- S11: posisi pembayar → PB-08, PB-16, PB-17 ditandai; **PB-15 tidak muncul** karena klausul indemnitas justru menguntungkan kantor.
 
-1. **PB-06 false positive** — versi prompt awal menandai klausul "hukum Indonesia + Pengadilan Negeri" sebagai pelanggaran PB-06. Prompt dipertegas: hanya menilai lingkup aturan; forum sengketa bukan cakupan PB-06. Diuji lewat S02 Pasal 8 (sekarang bersih).
-2. **PB-12 terlalu luas** — deskripsi awal meminta identitas para pihak di dalam klausul kewenangan sehingga S02 ditandai. Deskripsi dipersempit ke kewenangan penanda tangan; S02 bersih.
-3. **PB-18 vs template** — contoh kalimat lama mewajibkan musyawarah, membuat pasal yang langsung ke Pengadilan Negeri dianggap kurang. Preferensi diselaraskan: forum Indonesia yang jelas itu patuh; musyawarah tidak diwajibkan aturan. S05 (arbitrase Singapura) tetap tertangkap.
-4. **Tabrakan keyword** — PB-01 tidak lagi memakai `hari kerja`/`hari kalender` saja; PB-02 tidak lagi memakai `keterlambatan`/`terlambat` saja; PB-05 tidak lagi memakai `pemberitahuan tertulis`/`mengakhiri perjanjian` saja; PB-07 tidak lagi memakai `kerahasiaan`; PB-10 tidak lagi memakai `tanggal`/`jangka waktu`; PB-12 tidak lagi memakai `para pihak`/`diwakili`.
-5. **Klausul ambigu tanpa angka** — dulu didiamkan. Sekarang, jika keyword cocok tetapi angka/persen/tanggal terukur tidak ditemukan, engine mengeluarkan saran `uncertain=true` dengan source `deterministic_gap` dan alasan "Perlu verifikasi manual". Ditambah sinonim auto-renewal (PB-04) seperti "diperbarui dengan sendirinya".
-6. **Varian posisi PB-01** — `pembayar` (30 Hari Kerja) vs `penerima_pembayaran` (30 hari kalender), termasuk `day_basis`; S07 vs S08 adalah A/B untuk ini. Aturan `HitungBatas` dan prompt ikut membawa `sifat`/`dasar_hukum`/`posisi_kantor`.
+## Yang ditambal setelah laporan sebelumnya
+
+1. **Missing clause / kelengkapan kontrak** — 5 aturan `wajib_ada` (PB-01, PB-06, PB-10, PB-11, PB-12) kini dicari keberadaannya. Kalau keyword-nya tidak ada di seluruh kontrak, engine mengeluarkan saran `source=missing_clause`, `clause_id=kontrak`, `quote=""`, `uncertain=true`.
+2. **Varian posisi bertambah** — PB-08 (HKI, penerima), PB-15 (indemnitas, dua arah), PB-16 (audit, dua arah), PB-17 (subkontrak, penerima) di samping PB-01.
+3. **Uji baru S10/S11** — menguji varian penerima dan pembayar; S11 juga menguji bahwa indemnitas yang menguntungkan kantor tidak ditandai.
+4. **PB-16 varian pembayar** — awalnya menandai klausul audit wajar di S02; preferensi diperbaiki agar hak audit luas dianggap wajar, dan S02 diubah ke klausul audit yang sesuai preferensi pembayar. Diuji ulang → S02 bersih.
+5. Semua perbaikan sebelumnya tetap: prompt scope (PB-06), PB-12 dipersempit, PB-18 diselaraskan, keyword collision dipersempit, `deterministic_gap`, sinonim auto-renewal.
 
 ## Yang masih kurang / belum boleh diklaim
 
-- **Klausul yang tidak ada** (missing clause) belum terdeteksi. Contoh: kontrak tanpa pasal PDP sama sekali tidak memberi temuan PDP.
-- **Posisi kantor** baru diterapkan pada PB-01. Aturan lain belum punya varian posisi.
-- **Uji stabilitas** antar-run belum dilakukan; ini satu run bersih.
-- **Sampel kecil** (9 kontrak sintetis). Recall 100% bukan klaim akurasi umum.
-- **Free tier**: tanpa jeda, panggilan ke-16 dalam semenit menghasilkan 429 dan backend menulis saran fallback "Perlu cek manual (LLM tidak merespons)". Run yang mengandung fallback tidak valid; ulangi setelah reset. Untuk demo, paid tier sangat disarankan.
-- `dasar_hukum` untuk wajib_hukum masih rujukan awal; role 3 harus verifikasi kutipan pasalnya sebelum ditulis di proposal.
+- Missing clause baru untuk 5 aturan wajib; aturan kondisional (mis. PDP) tidak diwajibkan hadir.
+- Varian posisi baru untuk 5 aturan (PB-01, PB-08, PB-15, PB-16, PB-17). Aturan lain standar netral.
+- Saran `missing_clause` belum disisipkan ke `.docx` saat diterima; ia temuan tingkat kontrak (sentinel `clause_id=kontrak`). UI perlu menampilkannya.
+- Uji stabilitas terbatas pada **2 run** dengan set rule identik; belum diuji dengan variasi temperatur/model atau sampel besar.
+- **Free tier** 15 req/menit; run harus dijeda. 429 membuat fallback "LLM tidak merespons" (tidak valid). Paid tier tetap disarankan untuk demo + klaim privasi.
+- `dasar_hukum` baru rujukan awal; role 3 harus verifikasi kutipan pasalnya.
 
 ## Rekomendasi sebelum submit
 
 1. Aktifkan paid tier (kuota + klaim privasi).
-2. Jalankan ulang suite ini setelah semua perubahan final; simpan `hasil_uji_v1.json`.
-3. Jangan menambah aturan baru setelah suite dianggap final tanpa update kunci + run ulang.
-4. Tulis keterbatasan di proposal secara jujur; jangan mengutip "100%" tanpa konteks 9 kontrak sintetis.
+2. Jalankan ulang suite setelah perubahan final; simpan `hasil_uji_v1.json`.
+3. Jangan tambah aturan/varian tanpa update kunci + run ulang.
+4. Tulis keterbatasan di proposal; jangan kutip "100%" tanpa konteks 11 kontrak sintetis.

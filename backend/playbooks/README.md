@@ -48,6 +48,11 @@ Field opsional yang dibaca engine:
 - `varian_posisi`: map posisi (`pembayar` / `penerima_pembayaran`) ke override
   `max_days`/`min_days`/`max_percent`/`max_months`/`day_basis`/`severity`/`description`/`proposed_template`.
   Contoh lengkap ada di PB-01 pada `backend/playbook.json`.
+- `wajib_ada`: kalau `true`, rule yang keyword-nya tidak muncul di seluruh kontrak dilaporkan sebagai
+  temuan kelengkapan (`source: "missing_clause"`, `clause_id: "kontrak"`, `quote: ""`, `uncertain: true`).
+  Saat ini PB-01, PB-06, PB-10, PB-11, PB-12 memakai flag ini.
+
+Varian posisi yang sudah tersedia: PB-01, PB-08, PB-15, PB-16, PB-17. Aturan lain memakai standar netral.
 
 ## Memilih playbook saat review
 
@@ -56,11 +61,12 @@ Field opsional yang dibaca engine:
 - `POST /api/review/gdocs-url`: body JSON: `{"url":"...","playbook_id":"sewa-gedung-v1","posisi_kantor":"pembayar"}`.
 - Tanpa `playbook_id`, dipakai `DEFAULT_PLAYBOOK_ID` (default: playbook utama).
 - `posisi_kantor`: `pembayar` (kantor ditagih), `penerima_pembayaran` (kantor menagih), atau kosong = aturan dasar.
+- `missing_clause` adalah temuan tingkat dokumen; menerima saran ini belum menyisipkan teks ke `.docx`.
 
 Daftar playbook: `GET /api/playbooks`.
 
 ## Hal yang perlu diingat
 
-- Varian posisi baru ada untuk PB-01. Aturan lain masih satu arah.
-- Engine menilai pasal yang ada; klausul yang tidak ada (missing clause) belum terdeteksi.
+- Varian posisi ada untuk PB-01, PB-08, PB-15, PB-16, PB-17. Aturan lain memakai standar netral.
+- Missing clause hanya untuk rule `wajib_ada`; aturan kondisional (mis. PDP) tidak diwajibkan hadir.
 - Ubah `playbook.json`/file di folder ini, restart server. Tidak ada training model.

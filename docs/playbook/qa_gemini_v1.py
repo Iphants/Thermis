@@ -35,6 +35,8 @@ LLM_CALLS = {
     "S07_penerima_salah_basis": 0,
     "S08_pembayar_30_hari_kerja": 0,
     "S09_ambiguitas_lunak": 0,
+    "S10_penerima_konflik_kepentingan": 4,
+    "S11_pembayar_varian": 4,
 }
 
 

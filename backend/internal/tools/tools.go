@@ -30,6 +30,7 @@ type PlaybookRule struct {
 	Sifat            string                     `json:"sifat,omitempty"`
 	DasarHukum       []string                   `json:"dasar_hukum,omitempty"`
 	VarianPosisi     map[string]PositionVariant `json:"varian_posisi,omitempty"`
+	WajibAda         bool                       `json:"wajib_ada,omitempty"`
 }
 
 // PositionVariant overrides a rule for a specific company position
