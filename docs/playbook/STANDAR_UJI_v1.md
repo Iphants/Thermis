@@ -1,10 +1,12 @@
 # Standar Uji Playbook Thermis v1
 
 **Tanggal:** 1 Januari 2027  
-**Objek uji:** playbook `umum-jasa` v2.2 (19 aturan) + engine backend  
+**Objek uji:** playbook `umum-jasa` v2.3 (19 aturan) + engine backend  
 **Tujuan:** mengukur apakah logika playbook menangkap klausul yang merugikan kantor, tidak menghukum klausul yang patuh, dan melaporkan klausul wajib yang tidak ada.
 
 Ini uji logika pada data sintetis. Bukan klaim akurasi umum untuk semua kontrak.
+
+**Status validasi v2.3:** perubahan generalisasi setelah holdout diuji lewat `holdout_v1/` (setelah perbaikan) dan `holdout_v2/` yang fresh. Dev suite `simulasi_v1` valid terakhir dijalankan pada v2.2; v2.3 belum bisa dijalankan ulang karena kuota harian free tier habis. Lihat `HASIL_HOLDOUT_v1.md`.
 
 ## 1. Data uji
 
@@ -96,6 +98,14 @@ Hasil mentah ditulis ke `simulasi_v1/hasil_uji_v1.json`.
 - **Klausul yang tidak ada** sekarang tertangkap untuk 5 rule `wajib_ada` (PB-01, PB-06, PB-10, PB-11, PB-12). Aturan lain belum dijadikan wajib karena kondisional (mis. PDP hanya jika memproses data pribadi).
 - **Varian posisi** ada untuk PB-01, PB-08, PB-15, PB-16, PB-17. Aturan lain memakai standar netral/satu arah.
 - Saran `missing_clause` berstatus `uncertain=true`; menerima saran itu belum menyisipkan teks baru ke `.docx` — UI perlu menampilkannya sebagai temuan tingkat kontrak (sentinel `clause_id: "kontrak"`).
-- Uji ini 11 kontrak sintetis, satu model, dua run final dengan set rule identik; belum representatif secara statistik.
+- Uji ini 11 kontrak sintetis, satu model, tiga run valid dengan set rule identik; v2.3 diuji lewat holdout karena kuota harian habis. Belum representatif secara statistik.
 - `dasar_hukum` sudah ada untuk 19 aturan, tetapi semuanya rujukan awal; verifikasi pasal oleh role 3. Hanya PB-07 dan PB-12 berstatus `wajib_hukum`.
 - Free tier 15 req/menit; paid tier tetap perlu untuk demo dan klaim privasi.
+
+## 8. Uji generalisasi (holdout)
+
+- `holdout_v1/` — 5 kontrak baru; run pertama mengungkap 9 FP + 2 FN pada v2.2. Setelah perbaikan generalisasi: 15/0/0.
+- `holdout_v2/` — 4 kontrak baru yang belum pernah dipakai tuning; hasil fresh: TP 19, FP 0, FN 0, 19 panggilan LLM, 0 fallback.
+- Skor holdout mengabaikan `missing_clause` (dicatat terpisah) agar tidak tercampur dengan kegagalan keyword.
+- Jalankan: `python qa_holdout_v1.py --base-url http://127.0.0.1:18080` dan `python qa_holdout_v2.py --base-url http://127.0.0.1:18080`.
+- Jangan mengutip skor dev 100% sebagai bukti generalisasi. Rujuk `HASIL_HOLDOUT_v1.md`.

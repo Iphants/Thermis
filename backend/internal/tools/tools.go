@@ -298,7 +298,10 @@ func checkAutoRenewal(text string, rule PlaybookRule) LimitResult {
 		"perpanjangan otomatis",
 		"diperpanjang secara otomatis",
 		"diperpanjang dengan sendirinya",
+		"diperpanjang otomatis",
 		"diperbarui dengan sendirinya",
+		"diperbarui otomatis",
+		"diperbaharui otomatis",
 		"diperbaharui secara otomatis",
 		"auto-renewal",
 	}

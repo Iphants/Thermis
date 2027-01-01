@@ -2,7 +2,7 @@
   "id": "umum-jasa",
   "title": "Perjanjian Jasa / Pengadaan Umum",
   "description": "Playbook umum untuk perjanjian jasa dan pengadaan: 19 aturan, termasuk keberpihakan kantor (pembayar/penerima pembayaran), ruang lingkup, legalitas, indemnitas, pajak, audit, pengalihan, sengketa, dan masa perbaikan.",
-  "version": "2.2",
+  "version": "2.3",
   "rules": [
     {
       "rule_id": "PB-01",
@@ -11,7 +11,10 @@
       "keywords": [
         "pembayaran",
         "invoice",
-        "tagihan"
+        "tagihan",
+        "wajib dilunasi",
+        "pelunasan tagihan",
+        "pelunasan invoice"
       ],
       "max_days": 30,
       "severity": "high",
@@ -68,7 +71,7 @@
         "seluruh kerugian"
       ],
       "severity": "high",
-      "description": "Kewajiban ganti rugi tidak boleh tanpa batas (unlimited liability); harus dibatasi sebesar nilai kontrak.",
+      "description": "Kewajiban ganti rugi langsung tidak boleh tanpa batas (unlimited liability); harus dibatasi sebesar nilai kontrak. Aturan ini hanya menilai batas tanggung jawab ganti rugi langsung; klausul indemnitas atau tuntutan pihak ketiga dinilai terpisah oleh aturan indemnitas, jadi bukan pelanggaran PB-03.",
       "proposed_template": "Total tanggung jawab ganti rugi masing-masing pihak dibatasi maksimal sebesar 100% dari nilai kontrak yang dibayarkan dalam 12 bulan terakhir.",
       "sifat": "preferensi_kantor",
       "dasar_hukum": [
@@ -82,8 +85,11 @@
       "keywords": [
         "perpanjangan otomatis",
         "diperpanjang secara otomatis",
+        "diperpanjang otomatis",
         "diperpanjang dengan sendirinya",
         "diperbarui dengan sendirinya",
+        "diperbarui otomatis",
+        "diperbaharui otomatis",
         "diperbaharui secara otomatis",
         "auto-renewal"
       ],
@@ -125,7 +131,11 @@
         "yurisdiksi",
         "governing law",
         "singapura",
-        "arbitrase"
+        "diatur berdasarkan hukum",
+        "tunduk pada hukum",
+        "hukum negara republik indonesia",
+        "hukum republik indonesia",
+        "hukum indonesia"
       ],
       "severity": "high",
       "description": "Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
@@ -229,7 +239,7 @@
       ],
       "severity": "high",
       "sifat": "preferensi_kantor",
-      "description": "Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+      "description": "Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi. Klausul ruang lingkup yang jelas dan terukur dianggap patuh meskipun tidak memuat klausul perubahan; jangan tandai hanya karena mekanisme perubahan tidak dicantumkan.",
       "proposed_template": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
       "wajib_ada": true,
       "dasar_hukum": [
@@ -254,7 +264,7 @@
       "dasar_hukum": [
         "KUHPerdata Pasal 1320 (syarat sah perjanjian: kecakapan para pihak)"
       ],
-      "description": "Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+      "description": "Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya. Cukup salah satu dasar: anggaran dasar, surat kuasa yang sah, atau pernyataan kewenangan yang sah; tidak wajib keduanya. Jika pasal sudah menyatakan kewenangan berdasarkan anggaran dasar atau surat kuasa, pasal itu patuh; jangan set uncertain hanya karena surat kuasa tidak disebut. Staf tanpa dasar kewenangan bukan wakil yang sah.",
       "proposed_template": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
       "wajib_ada": true
     },
@@ -270,8 +280,8 @@
       ],
       "severity": "medium",
       "sifat": "preferensi_kantor",
-      "description": "Kewajiban kerahasiaan harus timbal balik, dibatasi pada informasi yang memang rahasia, memiliki pengecualian wajar (informasi publik atau diwajibkan hukum), dan jangka waktu wajar. Tolak kewajiban merahasiakan segalanya secara sepihak tanpa batas waktu.",
-      "proposed_template": "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum.",
+      "description": "Kewajiban kerahasiaan harus timbal balik, dibatasi pada informasi yang memang rahasia, dan jangka waktu wajar (2 tahun atau lebih setelah berakhirnya Perjanjian dianggap wajar). Cukup memiliki pengecualian wajar, paling tidak untuk informasi yang telah menjadi domain publik; pengecualian untuk pengungkapan yang diwajibkan hukum adalah tambahan yang wajar, bukan syarat mutlak. Tolak kewajiban merahasiakan segalanya secara sepihak tanpa batas waktu.",
+      "proposed_template": "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 2 (dua) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik.",
       "dasar_hukum": [
         "UU No. 30 Tahun 2000 tentang Rahasia Dagang"
       ]
@@ -289,8 +299,8 @@
       ],
       "severity": "medium",
       "sifat": "preferensi_kantor",
-      "description": "Harga dan kewajiban pajak harus tegas: apakah harga termasuk PPN, siapa yang memotong PPh, dan faktur pajak yang sah. Jangan menyetujui menanggung seluruh pajak pihak lain atau pajak yang dasar penghitungannya tidak jelas.",
-      "proposed_template": "Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.",
+      "description": "Harga dan kewajiban pajak harus tegas: apakah harga sudah termasuk atau belum termasuk PPN, siapa yang memotong PPh, dan faktur pajak yang sah. Harga yang sudah termasuk PPN adalah sah dan bukan pelanggaran; yang dilarang adalah menggeser seluruh beban pajak pihak lain secara tidak wajar atau dasar penghitungannya tidak jelas.",
+      "proposed_template": "Harga dalam Perjanjian ini dinyatakan dengan tegas sudah termasuk atau belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.",
       "dasar_hukum": [
         "UU No. 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan (kerangka PPN, PPh, dan KUP)"
       ]
@@ -344,7 +354,7 @@
           "proposed_template": "Pengguna Jasa berhak melakukan audit dan pemeriksaan atas pelaksanaan Perjanjian ini, termasuk dokumen pelaksanaan pekerjaan, setiap saat setelah pemberitahuan tertulis yang wajar."
         },
         "penerima_pembayaran": {
-          "description": "Kantor sebagai Penyedia (penerima pembayaran). Hak audit Pengguna Jasa harus wajar: pemberitahuan tertulis sebelumnya, jam kerja, menjaga kerahasiaan, dan terbatas pada dokumen yang relevan. Hak audit kapan saja tanpa pemberitahuan atau tanpa batas merugikan kantor.",
+          "description": "Kantor sebagai Penyedia (penerima pembayaran). Hak audit Pengguna Jasa harus wajar: pemberitahuan tertulis sebelumnya (5-7 hari dianggap wajar), pada jam kerja, menjaga kerahasiaan, dan terbatas pada dokumen yang relevan. Hak audit kapan saja tanpa pemberitahuan atau tanpa batas merugikan kantor.",
           "proposed_template": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan."
         }
       },

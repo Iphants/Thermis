@@ -328,7 +328,7 @@ type llmVerdict struct {
 }
 
 func (a *Agent) evalWithLLM(ctx context.Context, c types.Clause, redactedText string, rule tools.PlaybookRule) (*types.Suggestion, error) {
-	sys := "Asisten review kontrak berbasis bukti. Nilai violated=true hanya bila ketentuan PASAL benar-benar bertentangan dengan ATURAN; ketentuan tambahan di luar cakupan ATURAN bukan pelanggaran (misalnya forum sengketa tidak dinilai oleh aturan tentang hukum yang berlaku). Jika PASAL ambigu, kurang informasi, atau tidak secara tegas melanggar, set violated=false dan uncertain=true. Jika sifat aturan preferensi_kantor, reason tidak boleh menyebut melanggar undang-undang. quote wajib disalin persis dari PASAL. Jangan mengarang nomor pasal atau putusan. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool)."
+	sys := "Asisten review kontrak berbasis bukti. Nilai violated=true hanya bila ketentuan PASAL benar-benar bertentangan dengan ATURAN; ketentuan tambahan di luar cakupan ATURAN bukan pelanggaran (misalnya forum sengketa tidak dinilai oleh aturan tentang hukum yang berlaku). Jika PASAL di luar cakupan ATURAN atau ATURAN tidak berlaku untuk hal yang diatur PASAL, set violated=false dan uncertain=false (jangan buat saran). Jika PASAL memang dalam cakupan tetapi ambigu, kurang informasi, atau tidak secara tegas melanggar, set violated=false dan uncertain=true. Jika sifat aturan preferensi_kantor, reason tidak boleh menyebut melanggar undang-undang. quote wajib disalin persis dari PASAL. Jangan mengarang nomor pasal atau putusan. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool)."
 	user := fmt.Sprintf("ATURAN %s (%s): %s\nUSULAN KALIMAT: %s", rule.RuleID, rule.Topic, rule.Description, rule.ProposedTemplate)
 	if rule.Sifat != "" {
 		user += "\nSIFAT ATURAN: " + rule.Sifat
@@ -345,11 +345,28 @@ func (a *Agent) evalWithLLM(ctx context.Context, c types.Clause, redactedText st
 	if err != nil {
 		return nil, err
 	}
+	clean := stripCodeFence(raw)
 	var v llmVerdict
-	if err := json.Unmarshal([]byte(stripCodeFence(raw)), &v); err != nil {
-		return nil, fmt.Errorf("invalid llm json: %w", err)
-	}
-	if !v.Violated && !v.Uncertain {
+	if err := json.Unmarshal([]byte(clean), &v); err != nil {
+		// Some models occasionally wrap the requested object in a one-item
+		// array. Accept that harmless variation instead of falling back to a
+		// manual-review suggestion for a perfectly valid "not violated" answer.
+		var arr []llmVerdict
+		if err2 := json.Unmarshal([]byte(clean), &arr); err2 != nil {
+			return nil, fmt.Errorf("invalid llm json: %w", err)
+		}
+		found := false
+		for i := range arr {
+			if arr[i].Violated || arr[i].Uncertain {
+				v = arr[i]
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, nil
+		}
+	} else if !v.Violated && !v.Uncertain {
 		return nil, nil
 	}
 	quote := strings.TrimSpace(v.Quote)

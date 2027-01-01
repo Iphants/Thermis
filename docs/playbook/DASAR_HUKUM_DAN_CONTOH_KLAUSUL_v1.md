@@ -1,10 +1,10 @@
-# Dasar Hukum dan Contoh Klausul — umum-jasa v2.2
+# Dasar Hukum dan Contoh Klausul — umum-jasa v2.3
 
 **Sumber:** field `dasar_hukum`, `sifat`, `proposed_template`, dan `varian_posisi` di `backend/playbook.json`.
 
-**Status:** 1 Januari 2027. Semua 19 aturan kini punya rujukan hukum awal, tetapi semuanya belum diverifikasi legal officer dan bukan nasihat hukum.
+**Status:** 1 Januari 2027. Semua 19 aturan punya rujukan hukum awal, tetapi semuanya belum diverifikasi legal officer dan bukan nasihat hukum.
 
-**Cara baca:** `sifat` menentukan apakah rujukan itu kewajiban hukum langsung (`wajib_hukum`) atau hanya konteks pendukung untuk preferensi/standar netral kantor (`preferensi_kantor`). Jangan menganggap angka pada aturan preferensi (mis. 30 hari, 5%) sebagai batas yang ditetapkan UU.
+**Cara baca:** `sifat` menentukan apakah rujukan itu kewajiban hukum langsung (`wajib_hukum`) atau hanya konteks pendukung untuk preferensi/standar netral kantor (`preferensi_kantor`). Jangan menganggap angka pada aturan preferensi (mis. 30 hari, 5%) sebagai batas yang ditetapkan UU. Hanya PB-07 dan PB-12 berstatus `wajib_hukum`.
 
 ## Ringkasan dasar_hukum
 
@@ -112,13 +112,13 @@
 - Sifat: `preferensi_kantor` | Mode: `llm` | Severity: `medium`
 - Dasar hukum: UU No. 30 Tahun 2000 tentang Rahasia Dagang
 - Contoh klausul usulan (base):
-  > Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum.
+  > Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 2 (dua) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik.
 
 ### PB-14 — Pajak dan Pemotongan
 - Sifat: `preferensi_kantor` | Mode: `llm` | Severity: `medium`
 - Dasar hukum: UU No. 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan (kerangka PPN, PPh, dan KUP)
 - Contoh klausul usulan (base):
-  > Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.
+  > Harga dalam Perjanjian ini dinyatakan dengan tegas sudah termasuk atau belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.
 
 ### PB-15 — Indemnitas dan Tuntutan Pihak Ketiga
 - Sifat: `preferensi_kantor` | Mode: `llm` | Severity: `high`

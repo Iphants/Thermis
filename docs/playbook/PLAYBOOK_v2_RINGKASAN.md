@@ -1,4 +1,4 @@
-# Playbook `umum-jasa` v2.2 — Ringkasan
+# Playbook `umum-jasa` v2.3 — Ringkasan
 
 **Status:** draf kerja 1 Januari 2027. Bukan nasihat hukum.
 

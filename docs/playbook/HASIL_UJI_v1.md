@@ -1,8 +1,8 @@
 # Hasil Uji Playbook Thermis v1
 
-**Tanggal run final:** 1 Januari 2027 — **2 run v2.1** (17.16–17.24 dan 17.24–17.28 WIB) + **1 run v2.2** setelah semua aturan diberi `dasar_hukum` (18.01–18.04 WIB)  
+**Tanggal run valid terakhir:** 1 Januari 2027 — **2 run v2.1** (17.16–17.24 dan 17.24–17.28 WIB) + **1 run v2.2** setelah semua aturan diberi `dasar_hukum` (18.01–18.04 WIB).  
 **Model:** `gemini-3.1-flash-lite` (paid tier belum aktif; free tier, 15 request/menit)  
-**Server:** lokal port 18080, playbook `umum-jasa` v2.2 (19 aturan)  
+**Server:** lokal port 18080, playbook `umum-jasa` v2.2 (19 aturan) untuk run valid terakhir. v2.3 belum diuji ulang di dev suite — lihat catatan kuota di bawah.  
 **Suite:** 11 kontrak sintetis `simulasi_v1/`  
 **Sumber hasil mentah:** `simulasi_v1/hasil_uji_v1.json`
 
@@ -25,6 +25,8 @@
 | Saran `deterministic_gap` (ambiguous) | 5 |
 
 **Catatan:** TP 72 berasal dari 11 kontrak sintetis. Dua run v2.1 berturut-turut dan run v2.2 setelah penambahan rujukan hukum semuanya menghasilkan set `rule_id` yang identik untuk setiap skenario (TP=72, FP=0, FN=0, 35 panggilan LLM, 0 fallback). Angka ini bukan klaim akurasi umum di proposal.
+
+**Penting — status v2.3:** setelah holdout pertama menemukan kelemahan generalisasi, playbook diubah ke v2.3 (sinonim keyword, klarifikasi cakupan aturan, toleransi jawaban LLM berupa array). Perubahan itu sudah diuji pada holdout v1 (setelah perbaikan) dan holdout v2 yang baru, dengan hasil bersih. **Dev suite v2.3 belum bisa dijalankan ulang dengan hasil valid**: kuota harian Free Tier (500 request/model/hari) habis; dua percobaan pada 18.26 dan 18.30 menghasilkan fallback `LLM tidak merespons` dan tidak dipakai. `hasil_uji_v1.json` di repo adalah hasil valid terakhir v2.2. Jalankan ulang dev suite setelah kuota reset atau paid tier aktif.
 
 ## Hasil per skenario
 
@@ -64,7 +66,7 @@ Contoh isi temuan:
 - Missing clause baru untuk 5 aturan wajib; aturan kondisional (mis. PDP) tidak diwajibkan hadir.
 - Varian posisi baru untuk 5 aturan (PB-01, PB-08, PB-15, PB-16, PB-17). Aturan lain standar netral.
 - Saran `missing_clause` belum disisipkan ke `.docx` saat diterima; ia temuan tingkat kontrak (sentinel `clause_id=kontrak`). UI perlu menampilkannya.
-- Uji stabilitas terbatas pada **3 run** (dua run v2.1 + satu run v2.2) dengan set rule identik; belum diuji dengan variasi temperatur/model atau sampel besar.
+- Uji stabilitas terbatas pada **3 run valid** (dua run v2.1 + satu run v2.2) dengan set rule identik; v2.3 belum diuji ulang di dev suite (lihat catatan kuota). Belum diuji dengan variasi temperatur/model atau sampel besar.
 - **Free tier** 15 req/menit; run harus dijeda. 429 membuat fallback "LLM tidak merespons" (tidak valid). Paid tier tetap disarankan untuk demo + klaim privasi.
 - `dasar_hukum` sudah terisi untuk 19 aturan tetapi semuanya rujukan awal yang belum diverifikasi; role 3 harus cek kutipan pasalnya. Hanya PB-07 dan PB-12 berstatus `wajib_hukum`.
 

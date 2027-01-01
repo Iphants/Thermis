@@ -172,3 +172,28 @@ func TestReviewFromText_MissingClauseCompleteness(t *testing.T) {
 		}
 	}
 }
+
+func TestReviewFromText_AcceptsArrayWrappedLLMVerdict(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"[{\"violated\":false,\"quote\":\"\",\"reason\":\"sudah sesuai\",\"proposed_text\":\"\",\"uncertain\":false}]"}}]}`))
+	}))
+	defer srv.Close()
+
+	rules, err := tools.LoadPlaybook("../../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ag := New(rules, llm.NewClient(llm.Config{BaseURL: srv.URL + "/v1", Model: "array-test"})).WithPosition("penerima_pembayaran")
+	out, err := ag.ReviewFromText(context.Background(), "s-array", "array.txt",
+		"PASAL 5 - Subkontrak dan Pengalihan\nPenyedia berhak memakai subkontraktor untuk layanan non-inti dengan pemberitahuan tertulis. Penyedia tetap bertanggung gugat atas pekerjaan subkontraktor.",
+		func(types.StreamEvent) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range out.Suggestions {
+		if s.RuleID == "PB-17" {
+			t.Fatalf("array-wrapped violated=false must not create a suggestion: %+v", s)
+		}
+	}
+}
