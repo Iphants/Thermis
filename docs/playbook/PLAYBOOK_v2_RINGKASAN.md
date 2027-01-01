@@ -1,4 +1,4 @@
-# Playbook `umum-jasa` v2.1 — Ringkasan
+# Playbook `umum-jasa` v2.2 — Ringkasan
 
 **Status:** draf kerja 1 Januari 2027. Bukan nasihat hukum.
 
@@ -6,6 +6,8 @@ Playbook default sekarang **19 aturan** untuk perjanjian jasa/pengadaan umum —
 
 - `wajib_hukum` — ada dasar hukum yang perlu dipatuhi (mis. UU PDP).
 - `preferensi_kantor` — kebijakan/posisi negosiasi kantor, bukan kewajiban UU.
+
+Semua 19 aturan kini punya rujukan `dasar_hukum` awal; hanya PB-07 dan PB-12 yang berstatus `wajib_hukum`, sisanya preferensi/standar netral dengan rujukan pendukung. Daftar lengkap ada di `DASAR_HUKUM_DAN_CONTOH_KLAUSUL_v1.md`; semua rujukan belum diverifikasi legal officer.
 
 ## Daftar aturan
 

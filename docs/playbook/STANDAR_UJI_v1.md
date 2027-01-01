@@ -1,7 +1,7 @@
 # Standar Uji Playbook Thermis v1
 
 **Tanggal:** 1 Januari 2027  
-**Objek uji:** playbook `umum-jasa` v2.1 (19 aturan) + engine backend  
+**Objek uji:** playbook `umum-jasa` v2.2 (19 aturan) + engine backend  
 **Tujuan:** mengukur apakah logika playbook menangkap klausul yang merugikan kantor, tidak menghukum klausul yang patuh, dan melaporkan klausul wajib yang tidak ada.
 
 Ini uji logika pada data sintetis. Bukan klaim akurasi umum untuk semua kontrak.
@@ -54,7 +54,7 @@ Berlaku untuk satu kali run bersih (tidak ada 429 / fallback "LLM tidak merespon
 | Uji posisi PB-08/15/16/17 | S10 (penerima) dan S11 (pembayar) harus sesuai kunci; PB-15 S11 tidak boleh muncul |
 | Klausul ambigu tanpa angka (S09) | 6 rule harus muncul sebagai `uncertain`, bukan hilang tanpa jejak |
 | Kelengkapan (`missing_clause`) | Setiap rule `wajib_ada` yang absen harus muncul; yang hadir tidak boleh muncul sebagai missing |
-| Stabilitas | 2 run bersih berturut-turut menghasilkan set `rule_id` yang sama per skenario |
+| Stabilitas | Run bersih berturut-turut (2 run v2.1 + 1 run v2.2) menghasilkan set `rule_id` yang sama per skenario |
 
 `uncertain=true` dihitung sebagai "perlu verifikasi manusia", bukan pelanggaran pasti. Untuk metrik ini ia tetap dihitung sebagai saran yang muncul (benar-tidaknya dinilai dari `rule_id`).
 
@@ -97,5 +97,5 @@ Hasil mentah ditulis ke `simulasi_v1/hasil_uji_v1.json`.
 - **Varian posisi** ada untuk PB-01, PB-08, PB-15, PB-16, PB-17. Aturan lain memakai standar netral/satu arah.
 - Saran `missing_clause` berstatus `uncertain=true`; menerima saran itu belum menyisipkan teks baru ke `.docx` — UI perlu menampilkannya sebagai temuan tingkat kontrak (sentinel `clause_id: "kontrak"`).
 - Uji ini 11 kontrak sintetis, satu model, dua run final dengan set rule identik; belum representatif secara statistik.
-- `dasar_hukum` baru rujukan awal; verifikasi pasal oleh role 3.
+- `dasar_hukum` sudah ada untuk 19 aturan, tetapi semuanya rujukan awal; verifikasi pasal oleh role 3. Hanya PB-07 dan PB-12 berstatus `wajib_hukum`.
 - Free tier 15 req/menit; paid tier tetap perlu untuk demo dan klaim privasi.

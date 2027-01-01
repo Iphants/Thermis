@@ -1,11 +1,11 @@
 {
   "versi": "1.0",
   "model": "gemini-3.1-flash-lite",
-  "mulai": "2027-01-01T17:24:50+07:00",
+  "mulai": "2027-01-01T18:01:07+07:00",
   "hasil": {
     "S03_kebersihan_deterministik": {
-      "started_at": "2027-01-01T10:24:50.865540+00:00",
-      "duration_s": 0.04,
+      "started_at": "2027-01-01T11:01:07.636308+00:00",
+      "duration_s": 0.07,
       "suggestions": [
         {
           "rule_id": "PB-10",
@@ -122,14 +122,14 @@
       "done": {
         "missing_count": 3,
         "mode": "api_redacted",
-        "session_id": "sess-0aa38af6468a",
+        "session_id": "sess-519641c333ad",
         "total_clauses": 9,
         "total_suggestions": 9
       }
     },
     "S06_penerima_pembayaran_patuh": {
-      "started_at": "2027-01-01T10:24:50.919982+00:00",
-      "duration_s": 0.02,
+      "started_at": "2027-01-01T11:01:07.722739+00:00",
+      "duration_s": 0.0,
       "suggestions": [
         {
           "rule_id": "PB-06",
@@ -174,14 +174,14 @@
       "done": {
         "missing_count": 3,
         "mode": "api_redacted",
-        "session_id": "sess-30af1419b89c",
+        "session_id": "sess-e86842714390",
         "total_clauses": 6,
         "total_suggestions": 3
       }
     },
     "S07_penerima_salah_basis": {
-      "started_at": "2027-01-01T10:24:50.944983+00:00",
-      "duration_s": 0.02,
+      "started_at": "2027-01-01T11:01:07.736265+00:00",
+      "duration_s": 0.0,
       "suggestions": [
         {
           "rule_id": "PB-01",
@@ -250,13 +250,13 @@
       "done": {
         "missing_count": 4,
         "mode": "api_redacted",
-        "session_id": "sess-0f7c3d60faf7",
+        "session_id": "sess-9cdf4d0474a6",
         "total_clauses": 2,
         "total_suggestions": 5
       }
     },
     "S08_pembayar_30_hari_kerja": {
-      "started_at": "2027-01-01T10:24:50.980982+00:00",
+      "started_at": "2027-01-01T11:01:07.751259+00:00",
       "duration_s": 0.0,
       "suggestions": [
         {
@@ -314,14 +314,14 @@
       "done": {
         "missing_count": 4,
         "mode": "api_redacted",
-        "session_id": "sess-ac07803d4d2a",
+        "session_id": "sess-469751c41cec",
         "total_clauses": 2,
         "total_suggestions": 4
       }
     },
     "S09_ambiguitas_lunak": {
-      "started_at": "2027-01-01T10:24:50.992895+00:00",
-      "duration_s": 0.02,
+      "started_at": "2027-01-01T11:01:07.768589+00:00",
+      "duration_s": 0.01,
       "suggestions": [
         {
           "rule_id": "PB-01",
@@ -438,14 +438,14 @@
       "done": {
         "missing_count": 3,
         "mode": "api_redacted",
-        "session_id": "sess-4b050d0afb66",
+        "session_id": "sess-964f3ff1a4d0",
         "total_clauses": 8,
         "total_suggestions": 9
       }
     },
     "S04_agen_pemasaran": {
-      "started_at": "2027-01-01T10:24:51.030337+00:00",
-      "duration_s": 3.6,
+      "started_at": "2027-01-01T11:01:07.786263+00:00",
+      "duration_s": 2.87,
       "suggestions": [
         {
           "rule_id": "PB-13",
@@ -455,7 +455,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Penyedia wajib merahasiakan seluruh informasi apa pun tanpa batas waktu, termasuk informasi yang telah menjadi domain publik.",
-          "reason": "Ketentuan bersifat sepihak, tidak memiliki batasan waktu, dan tidak mengecualikan informasi publik, yang tidak sesuai dengan preferensi kantor.",
+          "reason": "Ketentuan bersifat sepihak, tidak membatasi informasi yang memang rahasia, mencakup informasi publik, dan tidak memiliki batas waktu yang wajar.",
           "proposed_text": "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum.",
           "clause_id": "pasal-2"
         },
@@ -467,7 +467,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Penyedia bebas dari segala pajak; Pengguna Jasa menanggung seluruh pajak yang timbul.",
-          "reason": "Ketentuan ini melanggar preferensi kantor karena membebankan seluruh pajak kepada Pengguna Jasa, yang bertentangan dengan prinsip pembagian kewajiban pajak yang jelas.",
+          "reason": "Ketentuan ini melanggar preferensi kantor karena membebankan seluruh pajak kepada Pengguna Jasa, yang bertentangan dengan prinsip bahwa kewajiban pajak harus tegas dan tidak menyetujui penanggungan seluruh pajak pihak lain.",
           "proposed_text": "Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.",
           "clause_id": "pasal-3"
         },
@@ -479,8 +479,8 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Pengguna Jasa berhak melakukan audit kapan saja tanpa pemberitahuan sebelumnya.",
-          "reason": "Ketentuan tersebut melanggar preferensi kantor karena tidak mencantumkan kewajiban pemberitahuan tertulis sebelumnya dan tidak membatasi waktu audit pada jam kerja.",
-          "proposed_text": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan.",
+          "reason": "Ketentuan tersebut bertentangan dengan preferensi kantor yang mewajibkan adanya pemberitahuan tertulis sebelumnya untuk menjaga operasional.",
+          "proposed_text": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, dilakukan pada jam kerja, dengan menjaga kerahasiaan, dan terbatas pada dokumen yang relevan.",
           "clause_id": "pasal-4"
         },
         {
@@ -550,14 +550,14 @@
       "done": {
         "missing_count": 4,
         "mode": "api_redacted",
-        "session_id": "sess-23a5898aa68a",
+        "session_id": "sess-42a1710fae7e",
         "total_clauses": 7,
         "total_suggestions": 8
       }
     },
     "S05_event_organizer": {
-      "started_at": "2027-01-01T10:24:54.641340+00:00",
-      "duration_s": 2.65,
+      "started_at": "2027-01-01T11:01:10.671653+00:00",
+      "duration_s": 2.76,
       "suggestions": [
         {
           "rule_id": "PB-06",
@@ -567,7 +567,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Perjanjian ini tunduk pada hukum Singapura dan setiap sengketa diselesaikan melalui arbitrase di Singapura.",
-          "reason": "Ketentuan hukum yang berlaku dalam pasal tersebut menggunakan hukum Singapura, yang tidak sesuai dengan preferensi kantor untuk menggunakan Hukum Negara Republik Indonesia.",
+          "reason": "Ketentuan pasal menetapkan hukum Singapura, sedangkan kebijakan kantor mewajibkan penggunaan hukum Negara Republik Indonesia.",
           "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
           "clause_id": "pasal-1"
         },
@@ -579,7 +579,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Perjanjian ini tunduk pada hukum Singapura dan setiap sengketa diselesaikan melalui arbitrase di Singapura.",
-          "reason": "Ketentuan forum penyelesaian sengketa di luar negeri (Singapura) tidak sesuai dengan preferensi kantor yang mewajibkan penyelesaian sengketa di Indonesia.",
+          "reason": "Ketentuan forum penyelesaian sengketa di luar negeri (Singapura) tidak sesuai dengan preferensi kantor yang mewajibkan forum di Indonesia agar lebih terjangkau dan efisien.",
           "proposed_text": "Perjanjian ini tunduk pada hukum Indonesia dan setiap sengketa diselesaikan melalui Pengadilan Negeri yang berwenang di Indonesia.",
           "clause_id": "pasal-1"
         },
@@ -591,7 +591,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Pengguna Jasa wajib membebaskan Penyedia dari segala tuntutan pihak ketiga tanpa batas.",
-          "reason": "Ketentuan tersebut membebani Pengguna Jasa (Kantor) dengan kewajiban membebaskan Penyedia dari tuntutan pihak ketiga tanpa batas, yang bertentangan dengan preferensi kantor.",
+          "reason": "Ketentuan tersebut membebankan kewajiban kepada Pengguna Jasa (Kantor) untuk membebaskan Penyedia dari tuntutan pihak ketiga tanpa batas, yang bertentangan dengan preferensi kantor.",
           "proposed_text": "Penyedia wajib membela dan membebaskan Pengguna Jasa dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Penyedia dalam pelaksanaan Perjanjian ini.",
           "clause_id": "pasal-2"
         },
@@ -603,8 +603,8 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Dalam hal terjadi wanprestasi berupa keterlambatan pelunasan satu hari, Penyedia berhak mengakhiri Perjanjian seketika tanpa pemberitahuan dan tanpa masa perbaikan.",
-          "reason": "Ketentuan tersebut melanggar preferensi kantor karena mengizinkan pengakhiran seketika tanpa pemberitahuan dan masa perbaikan, yang bertentangan dengan prosedur yang diwajibkan.",
-          "proposed_text": "Dalam hal terjadi wanprestasi, Pihak yang dirugikan wajib memberikan pemberitahuan tertulis kepada Pihak lainnya dan memberikan kesempatan perbaikan selama 30 (tiga puluh) hari kalender sebelum dapat melakukan pengakhiran Perjanjian.",
+          "reason": "Ketentuan ini melanggar kebijakan kantor karena mengizinkan pengakhiran seketika tanpa pemberitahuan dan masa perbaikan, yang bertentangan dengan prosedur standar yang mewajibkan adanya pemberitahuan tertulis dan kesempatan perbaikan.",
+          "proposed_text": "Dalam hal terjadi wanprestasi, Pihak yang tidak melanggar wajib memberikan pemberitahuan tertulis kepada Pihak lainnya dan memberikan kesempatan selama 30 (tiga puluh) hari kalender untuk melakukan perbaikan sebelum Perjanjian dapat diakhiri.",
           "clause_id": "pasal-3"
         },
         {
@@ -662,14 +662,14 @@
       "done": {
         "missing_count": 4,
         "mode": "api_redacted",
-        "session_id": "sess-8a127ddfb1ef",
+        "session_id": "sess-5e4d7169f546",
         "total_clauses": 5,
         "total_suggestions": 8
       }
     },
     "S01_jasa_ti_pelanggaran": {
-      "started_at": "2027-01-01T10:25:59.870292+00:00",
-      "duration_s": 3.88,
+      "started_at": "2027-01-01T11:02:15.817126+00:00",
+      "duration_s": 4.11,
       "suggestions": [
         {
           "rule_id": "PB-11",
@@ -679,8 +679,8 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Penyedia wajib mengerjakan pekerjaan tambahan apa pun yang diminta Pengguna Jasa tanpa tambahan biaya.",
-          "reason": "Ketentuan ini mewajibkan pekerjaan tambahan tanpa penyesuaian harga, yang bertentangan dengan kebijakan kantor mengenai mitigasi risiko pekerjaan tambahan.",
-          "proposed_text": "Setiap perubahan lingkup pekerjaan yang diminta oleh Pengguna Jasa harus disepakati secara tertulis oleh Para Pihak, termasuk penyesuaian harga dan jadwal yang relevan.",
+          "reason": "Ketentuan tersebut mewajibkan pekerjaan tambahan tanpa penyesuaian harga, yang bertentangan dengan kebijakan kantor mengenai mitigasi risiko pekerjaan tambahan.",
+          "proposed_text": "Penyedia mengembangkan aplikasi manajemen gudang sesuai Lampiran I. Setiap perubahan lingkup atau pekerjaan tambahan harus disepakati secara tertulis oleh Para Pihak, termasuk penyesuaian harga dan jadwal yang relevan.",
           "clause_id": "pasal-1"
         },
         {
@@ -691,7 +691,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Perjanjian ini ditandatangani oleh staf administrasi Penyedia tanpa surat kuasa yang sah dari pengurus.",
-          "reason": "Ketentuan tersebut secara eksplisit menyatakan penandatanganan dilakukan oleh staf tanpa surat kuasa, yang bertentangan dengan syarat kewenangan penanda tangan dalam ATURAN PB-12 dan syarat kecakapan para pihak dalam Pasal 1320 KUHPerdata.",
+          "reason": "Ketentuan tersebut secara eksplisit menyatakan penandatanganan dilakukan oleh staf tanpa surat kuasa, yang melanggar syarat kecakapan para pihak dalam Pasal 1320 KUHPerdata dan aturan kewenangan penanda tangan.",
           "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
           "clause_id": "pasal-2"
         },
@@ -751,7 +751,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Seluruh hak kekayaan intelektual atas hasil pekerjaan, termasuk yang dibuat khusus untuk Pengguna Jasa, tetap menjadi milik Penyedia.",
-          "reason": "Ketentuan pasal bertentangan dengan preferensi kantor yang menetapkan bahwa hasil pekerjaan khusus yang telah dibayar lunas harus menjadi milik Pengguna Jasa.",
+          "reason": "Ketentuan pasal bertentangan dengan preferensi kantor yang menetapkan bahwa hasil pekerjaan yang dibuat khusus dan telah dibayar lunas harus menjadi milik Pengguna Jasa.",
           "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia.",
           "clause_id": "pasal-7"
         },
@@ -786,14 +786,14 @@
       "done": {
         "missing_count": 2,
         "mode": "api_redacted",
-        "session_id": "sess-a6de84075045",
+        "session_id": "sess-fb0eb2ab7784",
         "total_clauses": 8,
         "total_suggestions": 9
       }
     },
     "S02_konsultan_patuh_semua": {
-      "started_at": "2027-01-01T10:27:05.771288+00:00",
-      "duration_s": 9.44,
+      "started_at": "2027-01-01T11:03:21.957243+00:00",
+      "duration_s": 9.65,
       "suggestions": [],
       "llm_calls_observed": 14,
       "agent_steps": 42,
@@ -801,14 +801,14 @@
       "done": {
         "missing_count": 0,
         "mode": "api_redacted",
-        "session_id": "sess-b72a4a53c203",
+        "session_id": "sess-cbaa7dc38165",
         "total_clauses": 21,
         "total_suggestions": 0
       }
     },
     "S10_penerima_konflik_kepentingan": {
-      "started_at": "2027-01-01T10:24:57.305255+00:00",
-      "duration_s": 2.75,
+      "started_at": "2027-01-01T11:01:13.442544+00:00",
+      "duration_s": 2.51,
       "suggestions": [
         {
           "rule_id": "PB-08",
@@ -854,7 +854,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Penyedia dilarang menggunakan subkontraktor untuk pekerjaan apa pun dan wajib memperoleh persetujuan tertulis Pengguna Jasa untuk setiap subkontrak.",
-          "reason": "Ketentuan dalam pasal tersebut melarang penggunaan subkontraktor dan mewajibkan persetujuan tertulis, yang bertentangan dengan preferensi kantor untuk memiliki hak menggunakan subkontraktor pada pekerjaan non-inti.",
+          "reason": "Ketentuan dalam pasal tersebut melarang penggunaan subkontraktor secara mutlak dan mewajibkan persetujuan tertulis untuk setiap subkontrak, yang bertentangan dengan preferensi kantor untuk memiliki hak menggunakan subkontraktor pada pekerjaan non-inti.",
           "proposed_text": "Penyedia berhak menggunakan subkontraktor untuk pekerjaan non-inti dengan pemberitahuan tertulis kepada Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
           "clause_id": "pasal-4"
         },
@@ -925,14 +925,14 @@
       "done": {
         "missing_count": 5,
         "mode": "api_redacted",
-        "session_id": "sess-986b775fe0c5",
+        "session_id": "sess-c70c8518095d",
         "total_clauses": 5,
         "total_suggestions": 9
       }
     },
     "S11_pembayar_varian": {
-      "started_at": "2027-01-01T10:25:56.645230+00:00",
-      "duration_s": 3.21,
+      "started_at": "2027-01-01T11:02:12.689637+00:00",
+      "duration_s": 3.11,
       "suggestions": [
         {
           "rule_id": "PB-16",
@@ -942,7 +942,7 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Pengguna Jasa hanya dapat melakukan audit satu kali dalam setahun dengan persetujuan tertulis sebelumnya dari Penyedia.",
-          "reason": "Ketentuan tersebut membatasi hak audit kantor secara tidak wajar dengan membatasi frekuensi audit dan mensyaratkan persetujuan dari pihak yang diaudit.",
+          "reason": "Ketentuan ini membatasi hak audit kantor secara tidak wajar dengan membatasi frekuensi audit dan mensyaratkan persetujuan dari pihak yang diaudit, yang bertentangan dengan preferensi kantor untuk memiliki hak audit yang luas.",
           "proposed_text": "Pengguna Jasa berhak melakukan audit dan pemeriksaan atas pelaksanaan Perjanjian ini, termasuk dokumen pelaksanaan pekerjaan, setiap saat setelah pemberitahuan tertulis yang wajar.",
           "clause_id": "pasal-1"
         },
@@ -954,8 +954,8 @@
           "uncertain": false,
           "source": "llm",
           "quote": "Penyedia berhak mengalihkan sebagian pekerjaan kepada subkontraktor tanpa persetujuan Pengguna Jasa.",
-          "reason": "Ketentuan pasal bertentangan dengan preferensi kantor yang mewajibkan adanya persetujuan tertulis sebelumnya untuk subkontrak pekerjaan utama.",
-          "proposed_text": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
+          "reason": "Ketentuan pasal bertentangan dengan kebijakan kantor yang mewajibkan persetujuan tertulis sebelumnya untuk subkontrak pekerjaan utama.",
+          "proposed_text": "Penyedia tidak boleh mengalihkan hak/kewajiban atau mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas pekerjaan subkontraktor.",
           "clause_id": "pasal-2"
         },
         {
@@ -967,7 +967,7 @@
           "source": "llm",
           "quote": "Seluruh hak kekayaan intelektual atas hasil pekerjaan yang dibuat khusus untuk Pengguna Jasa tetap menjadi milik Penyedia.",
           "reason": "Ketentuan pasal bertentangan dengan preferensi kantor yang menetapkan bahwa hasil pekerjaan khusus yang telah dibayar lunas harus menjadi milik Pengguna Jasa.",
-          "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa, sedangkan perangkat lunak atau alat yang sudah ada sebelumnya tetap menjadi milik Penyedia.",
+          "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia.",
           "clause_id": "pasal-3"
         },
         {
@@ -1037,12 +1037,12 @@
       "done": {
         "missing_count": 5,
         "mode": "api_redacted",
-        "session_id": "sess-0224ea0d69d6",
+        "session_id": "sess-6cf65f9efcab",
         "total_clauses": 5,
         "total_suggestions": 8
       }
     }
   },
-  "selesai": "2027-01-01T17:28:30+07:00",
-  "catatan": "Run B (stability run) setelah kode/playbook final. Run A identik pada set rule per skenario. Tidak ada fallback."
+  "selesai": "2027-01-01T18:04:00+07:00",
+  "catatan": "Run v2.2 setelah semua 19 aturan diberi dasar_hukum. Hasil sama dengan run v2.1: TP72 FP0 FN0, 0 fallback."
 }

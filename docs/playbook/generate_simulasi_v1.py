@@ -306,7 +306,7 @@ def build(paras: list[str], body: list[tuple[str, list[str]]], path: Path) -> No
 
 key = {
     "versi": "1.0",
-    "playbook": "backend/playbook.json v2.1 (19 aturan)",
+    "playbook": "backend/playbook.json v2.2 (19 aturan)",
     "status": "DRAF KUNCI — verifikasi role 3 sebelum final",
     "catatan": "harus_muncul = minimal rule_id yang seharusnya terdeteksi. tidak_boleh_muncul = tidak boleh ada temuan untuk rule ini. Aturan LLM dinilai terhadap keluaran Gemini; hasil aktual dicatat terpisah di HASIL_UJI_v1.md.",
     "skenario": [],
