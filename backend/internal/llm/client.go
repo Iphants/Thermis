@@ -18,6 +18,7 @@ type Config struct {
 	BaseURL string
 	APIKey  string
 	Model   string
+	ZDR     bool
 	Timeout time.Duration
 }
 
@@ -34,7 +35,17 @@ func LoadConfigFromEnv() Config {
 		BaseURL: strings.TrimRight(baseURL, "/"),
 		APIKey:  strings.TrimSpace(os.Getenv("LLM_API_KEY")),
 		Model:   model,
+		ZDR:     parseEnvBool(os.Getenv("LLM_ZDR")),
 		Timeout: 60 * time.Second,
+	}
+}
+
+func parseEnvBool(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
 	}
 }
 
@@ -57,6 +68,7 @@ type chatRequest struct {
 	MaxTokens      int             `json:"max_tokens,omitempty"`
 	Stream         bool            `json:"stream"`
 	ResponseFormat *responseFormat `json:"response_format,omitempty"`
+	Provider       map[string]any  `json:"provider,omitempty"`
 }
 
 type responseFormat struct {
@@ -113,6 +125,11 @@ func (c *Client) complete(ctx context.Context, systemPrompt, userPrompt string, 
 	}
 	if jsonMode {
 		reqBody.ResponseFormat = &responseFormat{Type: "json_object"}
+	}
+	if c.cfg.ZDR {
+		// OpenRouter provider-routing preferences: restrict to ZDR endpoints
+		// and exclude providers that may store/train on prompts.
+		reqBody.Provider = map[string]any{"zdr": true, "data_collection": "deny"}
 	}
 	payload, err := json.Marshal(reqBody)
 	if err != nil {

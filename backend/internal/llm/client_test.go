@@ -94,3 +94,34 @@ func TestClientCompleteJSON_SendsResponseFormatAndMaxTokens(t *testing.T) {
 		t.Fatalf("got=%q err=%v", out, err)
 	}
 }
+
+func TestClientComplete_ZDROnlyWhenEnabled(t *testing.T) {
+	var sawZDR bool
+	var provider map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req chatRequest
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		sawZDR = req.Provider != nil
+		provider = req.Provider
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"ok"}}]}`))
+	}))
+	defer srv.Close()
+
+	// Without ZDR the provider field must not be sent.
+	plain := NewClient(Config{BaseURL: srv.URL + "/v1", Model: "m"})
+	if _, err := plain.Complete(context.Background(), "sys", "usr"); err != nil {
+		t.Fatal(err)
+	}
+	if sawZDR {
+		t.Fatal("provider field should be absent when LLM_ZDR is not enabled")
+	}
+
+	zdr := NewClient(Config{BaseURL: srv.URL + "/v1", Model: "m", ZDR: true})
+	if _, err := zdr.Complete(context.Background(), "sys", "usr"); err != nil {
+		t.Fatal(err)
+	}
+	if !sawZDR || provider["zdr"] != true || provider["data_collection"] != "deny" {
+		t.Fatalf("want provider zdr=true & data_collection=deny, got %#v", provider)
+	}
+}
