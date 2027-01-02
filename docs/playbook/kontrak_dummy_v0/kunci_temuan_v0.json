@@ -1,0 +1,126 @@
+{
+  "versi": "0.1",
+  "status": "DRAF v0.1 — harus direview role 3 sebelum dipakai sebagai kunci jawaban final",
+  "catatan": "PB-01, PB-02, PB-04, PB-05, PB-09, PB-10 adalah aturan deterministik. PB-03, PB-06, PB-07, PB-08 bergantung pada keluaran LLM; untuk empat aturan itu ekspektasi di bawah adalah ekspektasi ideal, bukan hasil pengukuran.",
+  "kontrak": [
+    {
+      "file": "kontrak_a_pelanggaran.docx",
+      "profil": "Semua 10 aturan dipicu",
+      "harus_muncul": [
+        {
+          "rule_id": "PB-01",
+          "pasal": "Pasal 3",
+          "bukti": "60 hari kalender",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-02",
+          "pasal": "Pasal 4",
+          "bukti": "10%",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-03",
+          "pasal": "Pasal 5",
+          "bukti": "tanpa batas apa pun",
+          "sifat": "llm"
+        },
+        {
+          "rule_id": "PB-04",
+          "pasal": "Pasal 6",
+          "bukti": "diperpanjang secara otomatis",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-05",
+          "pasal": "Pasal 7",
+          "bukti": "14 hari kalender",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-06",
+          "pasal": "Pasal 8",
+          "bukti": "hukum Singapura / arbitrase Singapura",
+          "sifat": "llm"
+        },
+        {
+          "rule_id": "PB-07",
+          "pasal": "Pasal 9",
+          "bukti": "data pribadi untuk pemasaran",
+          "sifat": "llm"
+        },
+        {
+          "rule_id": "PB-08",
+          "pasal": "Pasal 10",
+          "bukti": "HKI tetap milik Penyedia",
+          "sifat": "llm"
+        },
+        {
+          "rule_id": "PB-09",
+          "pasal": "Pasal 11",
+          "bukti": "30 hari kalender",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-10",
+          "pasal": "Pasal 2",
+          "bukti": "berakhir 31 Desember 2025 mendahului 1 Maret 2026",
+          "sifat": "deterministik"
+        }
+      ],
+      "tidak_boleh_muncul": [],
+      "perlu_keputusan_manusia": []
+    },
+    {
+      "file": "kontrak_b_patuh.docx",
+      "profil": "Semua aturan dipenuhi (jebakan false positive)",
+      "harus_muncul": [],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-04",
+        "PB-05",
+        "PB-09",
+        "PB-10"
+      ],
+      "perlu_keputusan_manusia": [
+        "PB-03",
+        "PB-06",
+        "PB-07",
+        "PB-08"
+      ],
+      "catatan": "Empat aturan LLM seharusnya tidak menghasilkan temuan. Kalau muncul, catat sebagai salah alarm."
+    },
+    {
+      "file": "kontrak_c_campuran.docx",
+      "profil": "Campuran — 2 pelanggaran jelas, sisanya patuh atau ambigu",
+      "harus_muncul": [
+        {
+          "rule_id": "PB-01",
+          "pasal": "Pasal 3",
+          "bukti": "45 hari kalender",
+          "sifat": "deterministik"
+        },
+        {
+          "rule_id": "PB-02",
+          "pasal": "Pasal 4",
+          "bukti": "1% per hari tanpa plafon",
+          "sifat": "deterministik"
+        }
+      ],
+      "tidak_boleh_muncul": [
+        "PB-04",
+        "PB-06",
+        "PB-07",
+        "PB-10"
+      ],
+      "perlu_keputusan_manusia": [
+        "PB-03",
+        "PB-05",
+        "PB-08",
+        "PB-09"
+      ],
+      "catatan": "Pasal 5, 7, 10, 11 sengaja ambigu. Versi backend sekarang belum tentu menandainya (mis. Pasal 7 dan 11 tanpa angka hari tidak memicu cek deterministik). Jangan catat sebagai false positive sebelum diputuskan role 3."
+    }
+  ]
+}

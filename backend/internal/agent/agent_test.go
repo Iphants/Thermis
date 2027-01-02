@@ -56,11 +56,17 @@ func TestReviewFromDocx_RedactsAndRestores(t *testing.T) {
 	if !sawPlaceholder {
 		t.Fatal("expected redacted placeholder in LLM request")
 	}
-	if len(out.Suggestions) != 2 {
-		t.Fatalf("want 2 suggestions (PB-01, PB-03), got %d: %+v", len(out.Suggestions), out.Suggestions)
+	var clauseSuggestions []types.Suggestion
+	for _, s := range out.Suggestions {
+		if s.Source != "missing_clause" {
+			clauseSuggestions = append(clauseSuggestions, s)
+		}
 	}
-	if !strings.Contains(out.Suggestions[1].Reason, "PT Maju Jaya") {
-		t.Fatalf("expected restored company name, got %q", out.Suggestions[1].Reason)
+	if len(clauseSuggestions) != 2 {
+		t.Fatalf("want 2 clause suggestions (PB-01, PB-03), got %d: %+v", len(clauseSuggestions), clauseSuggestions)
+	}
+	if !strings.Contains(clauseSuggestions[1].Reason, "PT Maju Jaya") {
+		t.Fatalf("expected restored company name, got %q", clauseSuggestions[1].Reason)
 	}
 }
 
@@ -82,13 +88,112 @@ func TestReviewFromText_LLMGarbageFallsBackHonesty(t *testing.T) {
 	if err != nil {
 		t.Fatalf("should not crash on garbage LLM reply: %v", err)
 	}
-	if len(out.Suggestions) != 1 || !out.Suggestions[0].Uncertain {
-		t.Fatalf("expected uncertain fallback suggestion, got %+v", out.Suggestions)
+	var fallback *types.Suggestion
+	for i := range out.Suggestions {
+		if out.Suggestions[i].RuleID == "PB-03" {
+			fallback = &out.Suggestions[i]
+			break
+		}
+	}
+	if fallback == nil || !fallback.Uncertain || fallback.Source != "hybrid" {
+		t.Fatalf("expected uncertain fallback suggestion for PB-03, got %+v", out.Suggestions)
 	}
 
 	// AskClause should return raw plain text gracefully when LLM doesn't return JSON.
 	ans, rev, err := ag.AskClause(context.Background(), out.Clauses[0], "apa artinya?", "PB-03")
 	if err != nil || ans != "Unlimited liability is bad." || rev != "" {
 		t.Fatalf("unexpected AskClause fallback: ans=%q rev=%q err=%v", ans, rev, err)
+	}
+}
+
+func TestReviewFromText_AmbiguousNumberAndAutoRenewalSynonym(t *testing.T) {
+	rules, err := tools.LoadPlaybook("../../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// LLM tidak boleh dipanggil untuk dua klausul deterministik ini.
+	ag := New(rules, llm.NewClient(llm.Config{BaseURL: "http://127.0.0.1:1/v1", Model: "unused"}))
+
+	out, err := ag.ReviewFromText(context.Background(), "s-gap", "gap.txt",
+		"PASAL 1 - PEMBAYARAN\nPembayaran dilakukan segera setelah invoice diterima.\nPASAL 2 - PERPANJANGAN\nPerjanjian akan diperbarui dengan sendirinya tanpa pemberitahuan.",
+		func(types.StreamEvent) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	byRule := map[string]types.Suggestion{}
+	for _, s := range out.Suggestions {
+		byRule[s.RuleID] = s
+	}
+	pb01, ok := byRule["PB-01"]
+	if !ok {
+		t.Fatal("expected PB-01 gap suggestion for 'segera' clause")
+	}
+	if !pb01.Uncertain || pb01.Source != "deterministic_gap" {
+		t.Fatalf("expected uncertain deterministic_gap, got %+v", pb01)
+	}
+	pb04, ok := byRule["PB-04"]
+	if !ok {
+		t.Fatal("expected PB-04 for 'diperbarui dengan sendirinya'")
+	}
+	if pb04.Uncertain {
+		t.Fatalf("PB-04 synonym should be a direct violation, got %+v", pb04)
+	}
+}
+
+func TestReviewFromText_MissingClauseCompleteness(t *testing.T) {
+	rules, err := tools.LoadPlaybook("../../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ag := New(rules, llm.NewClient(llm.Config{BaseURL: "http://127.0.0.1:1/v1", Model: "unused"}))
+	out, err := ag.ReviewFromText(context.Background(), "s-missing", "missing.txt",
+		"PASAL 1 - KETENTUAN LAIN\nIsi netral tanpa aturan khusus.",
+		func(types.StreamEvent) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]types.Suggestion{}
+	for _, s := range out.Suggestions {
+		if s.Source == "missing_clause" {
+			got[s.RuleID] = s
+		}
+	}
+	want := []string{"PB-01", "PB-06", "PB-10", "PB-11", "PB-12"}
+	if len(got) != len(want) {
+		t.Fatalf("want %d missing-clause findings %v, got %+v", len(want), want, got)
+	}
+	for _, id := range want {
+		s, ok := got[id]
+		if !ok {
+			t.Fatalf("missing %s", id)
+		}
+		if s.ClauseID != "kontrak" || s.Quote != "" || !s.Uncertain || s.ProposedText == "" {
+			t.Fatalf("unexpected missing-clause suggestion %+v", s)
+		}
+	}
+}
+
+func TestReviewFromText_AcceptsArrayWrappedLLMVerdict(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"[{\"violated\":false,\"quote\":\"\",\"reason\":\"sudah sesuai\",\"proposed_text\":\"\",\"uncertain\":false}]"}}]}`))
+	}))
+	defer srv.Close()
+
+	rules, err := tools.LoadPlaybook("../../playbook.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ag := New(rules, llm.NewClient(llm.Config{BaseURL: srv.URL + "/v1", Model: "array-test"})).WithPosition("penerima_pembayaran")
+	out, err := ag.ReviewFromText(context.Background(), "s-array", "array.txt",
+		"PASAL 5 - Subkontrak dan Pengalihan\nPenyedia berhak memakai subkontraktor untuk layanan non-inti dengan pemberitahuan tertulis. Penyedia tetap bertanggung gugat atas pekerjaan subkontraktor.",
+		func(types.StreamEvent) error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range out.Suggestions {
+		if s.RuleID == "PB-17" {
+			t.Fatalf("array-wrapped violated=false must not create a suggestion: %+v", s)
+		}
 	}
 }

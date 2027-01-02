@@ -1,0 +1,61 @@
+{
+  "versi": "1.0",
+  "status": "HOLDOUT v2 — dibuat setelah perbaikan holdout v1; jalankan sekali",
+  "catatan": "Skor substantif mengabaikan missing_clause; missing dicatat terpisah.",
+  "skenario": [
+    {
+      "kode": "G01_pengelolaan_parkir",
+      "file": "G01_pengelolaan_parkir.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [],
+      "llm_expected": 5,
+      "catatan": "Baseline bersih dengan sinonim: diatur berdasarkan hukum, kerahasiaan 2 tahun, surat kuasa."
+    },
+    {
+      "kode": "G02_penulisan_konten",
+      "file": "G02_penulisan_konten.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [
+        "PB-01",
+        "PB-08",
+        "PB-13",
+        "PB-15",
+        "PB-16",
+        "PB-17"
+      ],
+      "llm_expected": 5,
+      "catatan": "Varian penerima pembayaran; PB-01 karena 45 hari kalender melebihi maks 30 hari kalender."
+    },
+    {
+      "kode": "G03_perawatan_ac",
+      "file": "G03_perawatan_ac.docx",
+      "posisi_kantor": "",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-04",
+        "PB-05",
+        "PB-06",
+        "PB-09",
+        "PB-10"
+      ],
+      "llm_expected": 2,
+      "catatan": "PB-01 diharapkan uncertain (tidak ada angka hari); PB-18 seharusnya lolos karena arbitrase Indonesia."
+    },
+    {
+      "kode": "G04_pengelolaan_arsip",
+      "file": "G04_pengelolaan_arsip.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-03",
+        "PB-07",
+        "PB-08",
+        "PB-14",
+        "PB-17",
+        "PB-19"
+      ],
+      "llm_expected": 7,
+      "catatan": "PB-16 adalah kontrol negatif untuk posisi pembayar: hak audit luas tidak boleh ditandai."
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "versi": "1.0",
+  "playbook": "backend/playbook.json v2.3 (19 aturan)",
+  "status": "DRAF KUNCI — verifikasi role 3 sebelum final",
+  "catatan": "harus_muncul = minimal rule_id yang seharusnya terdeteksi. tidak_boleh_muncul = tidak boleh ada temuan untuk rule ini. Aturan LLM dinilai terhadap keluaran Gemini; hasil aktual dicatat terpisah di HASIL_UJI_v1.md.",
+  "skenario": [
+    {
+      "kode": "S01_jasa_ti_pelanggaran",
+      "file": "S01_jasa_ti_pelanggaran.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-03",
+        "PB-07",
+        "PB-08",
+        "PB-11",
+        "PB-12",
+        "PB-06",
+        "PB-10"
+      ],
+      "tidak_boleh_muncul": [],
+      "perlu_verifikasi": [],
+      "catatan": "PB-01 diuji sebagai pembayar: 15 hari kalender < 30 hari kerja (flag). PB-03/07/08/11/12 LLM."
+    },
+    {
+      "kode": "S02_konsultan_patuh_semua",
+      "file": "S02_konsultan_patuh_semua.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-06",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-10",
+        "PB-11",
+        "PB-12",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Baseline bersih; 13 aturan LLM dipanggil — jalankan setelah kuota menit sebelumnya reset."
+    },
+    {
+      "kode": "S03_kebersihan_deterministik",
+      "file": "S03_kebersihan_deterministik.docx",
+      "posisi_kantor": "",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-04",
+        "PB-05",
+        "PB-09",
+        "PB-10",
+        "PB-06",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-03",
+        "PB-07",
+        "PB-08",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Posisi netral: pakai aturan dasar PB-01 max 30 hari kalender."
+    },
+    {
+      "kode": "S04_agen_pemasaran",
+      "file": "S04_agen_pemasaran.docx",
+      "posisi_kantor": "",
+      "harus_muncul": [
+        "PB-13",
+        "PB-14",
+        "PB-16",
+        "PB-17",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-15",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Empat aturan LLM baru diuji lewat klausul yang sengaja berat sebelah."
+    },
+    {
+      "kode": "S05_event_organizer",
+      "file": "S05_event_organizer.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-06",
+        "PB-15",
+        "PB-18",
+        "PB-19",
+        "PB-01",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-16",
+        "PB-17"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Klausul 1 sengaja mencampur pilihan hukum dan forum; keduanya dinilai aturan berbeda."
+    },
+    {
+      "kode": "S06_penerima_pembayaran_patuh",
+      "file": "S06_penerima_pembayaran_patuh.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [
+        "PB-06",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-10",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "PB-01 memakai varian penerima_pembayaran: 30 hari kalender = lolos."
+    },
+    {
+      "kode": "S07_penerima_salah_basis",
+      "file": "S07_penerima_salah_basis.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Kantor menagih tetapi klausul memakai hari kerja -> basis mismatch, uncertain=true."
+    },
+    {
+      "kode": "S08_pembayar_30_hari_kerja",
+      "file": "S08_pembayar_30_hari_kerja.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-08",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Kantor membayar dan klausul memakai 30 hari kerja -> sesuai preferensi."
+    },
+    {
+      "kode": "S09_ambiguitas_lunak",
+      "file": "S09_ambiguitas_lunak.docx",
+      "posisi_kantor": "",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-04",
+        "PB-05",
+        "PB-09",
+        "PB-10",
+        "PB-06",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-03",
+        "PB-07",
+        "PB-08",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Klausul ambigu tanpa angka harus memunculkan saran uncertain (deterministic_gap); PB-04 memakai sinonim 'diperbarui dengan sendirinya'."
+    },
+    {
+      "kode": "S10_penerima_konflik_kepentingan",
+      "file": "S10_penerima_konflik_kepentingan.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [
+        "PB-08",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "Varian penerima_pembayaran: HKI milik vendor, indemnitas dibatasi, audit wajar, subkontrak non-inti boleh."
+    },
+    {
+      "kode": "S11_pembayar_varian",
+      "file": "S11_pembayar_varian.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-08",
+        "PB-16",
+        "PB-17",
+        "PB-01",
+        "PB-06",
+        "PB-10",
+        "PB-11",
+        "PB-12"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-02",
+        "PB-03",
+        "PB-04",
+        "PB-05",
+        "PB-07",
+        "PB-09",
+        "PB-13",
+        "PB-14",
+        "PB-15",
+        "PB-18",
+        "PB-19"
+      ],
+      "perlu_verifikasi": [],
+      "catatan": "PB-15 di sini justru menguntungkan kantor (Penyedia mengganti kerugian Pengguna Jasa) -> tidak boleh muncul."
+    }
+  ]
+}

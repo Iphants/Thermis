@@ -1,0 +1,1048 @@
+{
+  "versi": "1.0",
+  "model": "gemini-3.1-flash-lite",
+  "mulai": "2027-01-01T17:16:57+07:00",
+  "hasil": {
+    "S03_kebersihan_deterministik": {
+      "started_at": "2027-01-01T10:16:57.926731+00:00",
+      "duration_s": 0.03,
+      "suggestions": [
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "deterministic",
+          "quote": "1 Maret 2026 ... 31 Desember 2025",
+          "reason": "Tanggal kedua (31 Desember 2025) mendahului tanggal pertama (1 Maret 2026).",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "60 (enam puluh) hari kalender",
+          "reason": "Termin 60 hari melebihi batas 30 hari. Termin pembayaran tidak boleh melebihi 30 hari kalender setelah invoice lengkap diterima.",
+          "proposed_text": "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-02",
+          "topic": "Denda Keterlambatan",
+          "title": "Denda Keterlambatan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "10%",
+          "reason": "Persentase 10.0% melebihi batas 5.0%. Batas kumulatif denda keterlambatan tidak boleh melebihi 5% dari nilai pekerjaan.",
+          "proposed_text": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat.",
+          "clause_id": "pasal-4"
+        },
+        {
+          "rule_id": "PB-04",
+          "topic": "Perpanjangan Otomatis",
+          "title": "Perpanjangan Otomatis",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "12 (dua belas) bulan",
+          "reason": "Perjanjian tidak boleh diperpanjang otomatis tanpa persetujuan tertulis kedua pihak; perpanjangan harus atas kesepakatan.",
+          "proposed_text": "Perpanjangan perjanjian dilakukan berdasarkan kesepakatan tertulis Para Pihak paling lambat 30 hari sebelum berakhirnya jangka waktu.",
+          "clause_id": "pasal-5"
+        },
+        {
+          "rule_id": "PB-05",
+          "topic": "Pemberitahuan Terminasi",
+          "title": "Pemberitahuan Terminasi",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "14 (empat belas) hari kalender",
+          "reason": "Pemberitahuan 14 hari kurang dari minimum 30 hari. Pengakhiran sepihak untuk kenyamanan wajib memberi pemberitahuan tertulis minimal 30 hari sebelumnya.",
+          "proposed_text": "Masing-masing Pihak dapat mengakhiri perjanjian dengan pemberitahuan tertulis minimal 30 (tiga puluh) hari kalender sebelumnya.",
+          "clause_id": "pasal-6"
+        },
+        {
+          "rule_id": "PB-09",
+          "topic": "Keadaan Kahar (Force Majeure)",
+          "title": "Keadaan Kahar (Force Majeure)",
+          "severity": "low",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "30 (tiga puluh) hari kalender",
+          "reason": "Termin 30 hari melebihi batas 14 hari. Pemberitahuan keadaan kahar wajib disampaikan paling lambat 14 hari kalender sejak kejadian.",
+          "proposed_text": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan secara tertulis paling lambat 14 (empat belas) hari kalender sejak terjadinya peristiwa.",
+          "clause_id": "pasal-7"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 0,
+      "agent_steps": 26,
+      "errors": [],
+      "done": {
+        "missing_count": 3,
+        "mode": "api_redacted",
+        "session_id": "sess-666ad8f8f3c4",
+        "total_clauses": 9,
+        "total_suggestions": 9
+      }
+    },
+    "S06_penerima_pembayaran_patuh": {
+      "started_at": "2027-01-01T10:16:57.970679+00:00",
+      "duration_s": 0.0,
+      "suggestions": [
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 0,
+      "agent_steps": 15,
+      "errors": [],
+      "done": {
+        "missing_count": 3,
+        "mode": "api_redacted",
+        "session_id": "sess-ec532d12cfa9",
+        "total_clauses": 6,
+        "total_suggestions": 3
+      }
+    },
+    "S07_penerima_salah_basis": {
+      "started_at": "2027-01-01T10:16:57.988505+00:00",
+      "duration_s": 0.02,
+      "suggestions": [
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "deterministic",
+          "quote": "30 (tiga puluh) hari kerja",
+          "reason": "Klausul memakai hitungan hari kerja, sedangkan preferensi kantor adalah hari kalender. Perlu verifikasi dampaknya. Kantor sebagai penerima pembayaran: jatuh tempo paling lama 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, dihitung sejak invoice diterbitkan.",
+          "proposed_text": "Pembayaran dilakukan dalam 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, terhitung sejak tanggal invoice diterbitkan.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 0,
+      "agent_steps": 10,
+      "errors": [],
+      "done": {
+        "missing_count": 4,
+        "mode": "api_redacted",
+        "session_id": "sess-92576f94bcab",
+        "total_clauses": 2,
+        "total_suggestions": 5
+      }
+    },
+    "S08_pembayar_30_hari_kerja": {
+      "started_at": "2027-01-01T10:16:58.014387+00:00",
+      "duration_s": 0.02,
+      "suggestions": [
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 0,
+      "agent_steps": 9,
+      "errors": [],
+      "done": {
+        "missing_count": 4,
+        "mode": "api_redacted",
+        "session_id": "sess-c0095cc92bb0",
+        "total_clauses": 2,
+        "total_suggestions": 4
+      }
+    },
+    "S09_ambiguitas_lunak": {
+      "started_at": "2027-01-01T10:16:58.043963+00:00",
+      "duration_s": 0.02,
+      "suggestions": [
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "deterministic_gap",
+          "quote": "Pembayaran dilakukan segera setelah invoice diterima.",
+          "reason": "Perlu verifikasi manual: aturan PB-01 cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (angka hari tidak ditemukan). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.",
+          "proposed_text": "Pembayaran dilakukan paling lambat 30 (tiga puluh) hari kalender setelah invoice lengkap dan benar diterima.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-02",
+          "topic": "Denda Keterlambatan",
+          "title": "Denda Keterlambatan",
+          "severity": "medium",
+          "uncertain": true,
+          "source": "deterministic_gap",
+          "quote": "Denda keterlambatan dikenakan sesuai kebijakan Penyedia.",
+          "reason": "Perlu verifikasi manual: aturan PB-02 cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (angka persen tidak ditemukan). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.",
+          "proposed_text": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "deterministic_gap",
+          "quote": "Perjanjian ini berlaku sejak tanggal penandatanganan sampai pekerjaan selesai.",
+          "reason": "Perlu verifikasi manual: aturan PB-10 cocok dengan klausul ini, tetapi tanggal terstruktur tidak ditemukan (tanggal terstruktur tidak ditemukan). Pastikan tanggal berlaku dan berakhir dinyatakan jelas.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-04",
+          "topic": "Perpanjangan Otomatis",
+          "title": "Perpanjangan Otomatis",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "diperbarui dengan sendirinya",
+          "reason": "Perjanjian tidak boleh diperpanjang otomatis tanpa persetujuan tertulis kedua pihak; perpanjangan harus atas kesepakatan.",
+          "proposed_text": "Perpanjangan perjanjian dilakukan berdasarkan kesepakatan tertulis Para Pihak paling lambat 30 hari sebelum berakhirnya jangka waktu.",
+          "clause_id": "pasal-4"
+        },
+        {
+          "rule_id": "PB-05",
+          "topic": "Pemberitahuan Terminasi",
+          "title": "Pemberitahuan Terminasi",
+          "severity": "medium",
+          "uncertain": true,
+          "source": "deterministic_gap",
+          "quote": "Perjanjian dapat diakhiri oleh salah satu Pihak dengan pemberitahuan tertulis yang wajar sebelumnya.",
+          "reason": "Perlu verifikasi manual: aturan PB-05 cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (angka hari tidak ditemukan). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.",
+          "proposed_text": "Masing-masing Pihak dapat mengakhiri perjanjian dengan pemberitahuan tertulis minimal 30 (tiga puluh) hari kalender sebelumnya.",
+          "clause_id": "pasal-5"
+        },
+        {
+          "rule_id": "PB-09",
+          "topic": "Keadaan Kahar (Force Majeure)",
+          "title": "Keadaan Kahar (Force Majeure)",
+          "severity": "low",
+          "uncertain": true,
+          "source": "deterministic_gap",
+          "quote": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan dalam waktu yang wajar setelah peristiwa.",
+          "reason": "Perlu verifikasi manual: aturan PB-09 cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (angka hari tidak ditemukan). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.",
+          "proposed_text": "Pihak yang mengalami Keadaan Kahar wajib memberitahukan secara tertulis paling lambat 14 (empat belas) hari kalender sejak terjadinya peristiwa.",
+          "clause_id": "pasal-6"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 0,
+      "agent_steps": 25,
+      "errors": [],
+      "done": {
+        "missing_count": 3,
+        "mode": "api_redacted",
+        "session_id": "sess-f1c17367ae8a",
+        "total_clauses": 8,
+        "total_suggestions": 9
+      }
+    },
+    "S04_agen_pemasaran": {
+      "started_at": "2027-01-01T10:16:58.077493+00:00",
+      "duration_s": 3.05,
+      "suggestions": [
+        {
+          "rule_id": "PB-13",
+          "topic": "Kerahasiaan",
+          "title": "Kerahasiaan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia wajib merahasiakan seluruh informasi apa pun tanpa batas waktu, termasuk informasi yang telah menjadi domain publik.",
+          "reason": "Ketentuan bersifat sepihak, tidak memiliki batasan waktu, dan tidak mengecualikan informasi publik, yang bertentangan dengan preferensi kantor.",
+          "proposed_text": "Para Pihak wajib menjaga kerahasiaan Informasi Rahasia pihak lain dan hanya menggunakannya untuk pelaksanaan Perjanjian ini selama masa Perjanjian dan 3 (tiga) tahun setelahnya, dengan pengecualian informasi yang telah menjadi domain publik atau wajib diungkapkan menurut hukum.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-14",
+          "topic": "Pajak dan Pemotongan",
+          "title": "Pajak dan Pemotongan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia bebas dari segala pajak; Pengguna Jasa menanggung seluruh pajak yang timbul.",
+          "reason": "Ketentuan ini melanggar preferensi kantor karena membebankan seluruh pajak kepada Pengguna Jasa, yang tidak sesuai dengan standar kebijakan perusahaan mengenai pembagian kewajiban pajak.",
+          "proposed_text": "Harga dalam Perjanjian ini belum termasuk PPN yang berlaku. Pengguna Jasa memotong PPh sesuai ketentuan perpajakan yang berlaku dan Penyedia menyerahkan faktur pajak yang sah.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-16",
+          "topic": "Hak Audit dan Pemeriksaan",
+          "title": "Hak Audit dan Pemeriksaan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Pengguna Jasa berhak melakukan audit kapan saja tanpa pemberitahuan sebelumnya.",
+          "reason": "Ketentuan tersebut bertentangan dengan preferensi kantor yang mewajibkan adanya pemberitahuan tertulis sebelumnya untuk menjaga operasional.",
+          "proposed_text": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan.",
+          "clause_id": "pasal-4"
+        },
+        {
+          "rule_id": "PB-17",
+          "topic": "Subkontrak dan Pengalihan",
+          "title": "Subkontrak dan Pengalihan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia berhak mengalihkan sebagian pekerjaan kepada subkontraktor tanpa persetujuan Pengguna Jasa.",
+          "reason": "Ketentuan pasal bertentangan dengan standar kantor yang mewajibkan persetujuan tertulis sebelumnya untuk subkontrak pekerjaan utama.",
+          "proposed_text": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
+          "clause_id": "pasal-5"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 4,
+      "agent_steps": 22,
+      "errors": [],
+      "done": {
+        "missing_count": 4,
+        "mode": "api_redacted",
+        "session_id": "sess-d1252dc447e3",
+        "total_clauses": 7,
+        "total_suggestions": 8
+      }
+    },
+    "S05_event_organizer": {
+      "started_at": "2027-01-01T10:17:01.140169+00:00",
+      "duration_s": 2.76,
+      "suggestions": [
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Perjanjian ini tunduk pada hukum Singapura dan setiap sengketa diselesaikan melalui arbitrase di Singapura.",
+          "reason": "Ketentuan hukum yang berlaku dalam pasal tersebut menggunakan hukum Singapura, yang tidak sesuai dengan preferensi kantor untuk menggunakan Hukum Negara Republik Indonesia.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-18",
+          "topic": "Penyelesaian Sengketa",
+          "title": "Penyelesaian Sengketa",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Perjanjian ini tunduk pada hukum Singapura dan setiap sengketa diselesaikan melalui arbitrase di Singapura.",
+          "reason": "Forum penyelesaian sengketa di Singapura tidak sesuai dengan preferensi kantor yang mengharuskan penyelesaian sengketa melalui pengadilan di Indonesia.",
+          "proposed_text": "Perjanjian ini tunduk pada hukum Indonesia dan setiap sengketa diselesaikan melalui Pengadilan Negeri yang berwenang di Indonesia.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-15",
+          "topic": "Indemnitas dan Tuntutan Pihak Ketiga",
+          "title": "Indemnitas dan Tuntutan Pihak Ketiga",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Pengguna Jasa wajib membebaskan Penyedia dari segala tuntutan pihak ketiga tanpa batas.",
+          "reason": "Ketentuan tersebut membebani Pengguna Jasa (Kantor) dengan kewajiban membebaskan Penyedia dari tuntutan pihak ketiga tanpa batas, yang bertentangan dengan preferensi kantor.",
+          "proposed_text": "Penyedia wajib membela dan membebaskan Pengguna Jasa dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Penyedia dalam pelaksanaan Perjanjian ini.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-19",
+          "topic": "Wanprestasi dan Masa Perbaikan",
+          "title": "Wanprestasi dan Masa Perbaikan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Dalam hal terjadi wanprestasi berupa keterlambatan pelunasan satu hari, Penyedia berhak mengakhiri Perjanjian seketika tanpa pemberitahuan dan tanpa masa perbaikan.",
+          "reason": "Ketentuan tersebut melanggar preferensi kantor yang mewajibkan adanya pemberitahuan tertulis dan masa perbaikan sebelum pengakhiran perjanjian.",
+          "proposed_text": "Dalam hal terjadi wanprestasi, Pihak yang tidak melanggar wajib memberikan pemberitahuan tertulis kepada Pihak lainnya dan memberikan kesempatan perbaikan dalam jangka waktu 30 (tiga puluh) hari kalender sebelum dapat melakukan pengakhiran Perjanjian.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Pembayaran tidak ditemukan dalam kontrak. Kantor sebagai pembayar: waktu pembayaran paling singkat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah Senin sampai Jumat, di luar hari libur nasional. Hitungan hari kerja memberi waktu lebih panjang daripada hari kalender.",
+          "proposed_text": "Pembayaran dilakukan paling lambat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah hari Senin sampai dengan Jumat, tidak termasuk hari libur nasional.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 4,
+      "agent_steps": 19,
+      "errors": [],
+      "done": {
+        "missing_count": 4,
+        "mode": "api_redacted",
+        "session_id": "sess-d0edbd476f29",
+        "total_clauses": 5,
+        "total_suggestions": 8
+      }
+    },
+    "S01_jasa_ti_pelanggaran": {
+      "started_at": "2027-01-01T10:18:06.073490+00:00",
+      "duration_s": 4.38,
+      "suggestions": [
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia wajib mengerjakan pekerjaan tambahan apa pun yang diminta Pengguna Jasa tanpa tambahan biaya.",
+          "reason": "Ketentuan ini mewajibkan pekerjaan tambahan tanpa penyesuaian harga, yang bertentangan dengan kebijakan kantor mengenai mitigasi risiko pekerjaan tambahan.",
+          "proposed_text": "Setiap perubahan lingkup pekerjaan yang diminta oleh Pengguna Jasa harus disepakati secara tertulis oleh Para Pihak, termasuk penyesuaian harga dan jadwal yang diperlukan.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Perjanjian ini ditandatangani oleh staf administrasi Penyedia tanpa surat kuasa yang sah dari pengurus.",
+          "reason": "Ketentuan tersebut secara eksplisit menyatakan penandatanganan dilakukan oleh staf tanpa surat kuasa, yang melanggar syarat kecakapan para pihak dalam Pasal 1320 KUHPerdata dan aturan kewenangan penanda tangan.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "deterministic",
+          "quote": "15 (lima belas) hari kalender",
+          "reason": "Klausul memakai hitungan hari kalender, sedangkan preferensi kantor adalah hari kerja. Perlu verifikasi dampaknya. Kantor sebagai pembayar: waktu pembayaran paling singkat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah Senin sampai Jumat, di luar hari libur nasional. Hitungan hari kerja memberi waktu lebih panjang daripada hari kalender.",
+          "proposed_text": "Pembayaran dilakukan paling lambat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah hari Senin sampai dengan Jumat, tidak termasuk hari libur nasional.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-02",
+          "topic": "Denda Keterlambatan",
+          "title": "Denda Keterlambatan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "deterministic",
+          "quote": "10%",
+          "reason": "Persentase 10.0% melebihi batas 5.0%. Batas kumulatif denda keterlambatan tidak boleh melebihi 5% dari nilai pekerjaan.",
+          "proposed_text": "Denda keterlambatan dibatasi maksimal 5% (lima persen) dari total nilai pekerjaan yang terlambat.",
+          "clause_id": "pasal-4"
+        },
+        {
+          "rule_id": "PB-03",
+          "topic": "Batas Tanggung Jawab",
+          "title": "Batas Tanggung Jawab",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia wajib mengganti seluruh kerugian Pengguna Jasa, termasuk kerugian tidak langsung, tanpa batas apa pun.",
+          "reason": "Ketentuan dalam pasal menetapkan tanggung jawab tanpa batas (unlimited liability), yang bertentangan dengan kebijakan internal perusahaan yang mewajibkan pembatasan tanggung jawab maksimal sebesar nilai kontrak.",
+          "proposed_text": "Total tanggung jawab ganti rugi masing-masing pihak dibatasi maksimal sebesar 100% dari nilai kontrak yang dibayarkan dalam 12 bulan terakhir.",
+          "clause_id": "pasal-5"
+        },
+        {
+          "rule_id": "PB-07",
+          "topic": "Perlindungan Data Pribadi",
+          "title": "Perlindungan Data Pribadi",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia berhak menggunakan data pribadi pelanggan untuk kepentingan komersial, termasuk pemasaran, tanpa kewajiban memberitahukannya kepada Pengguna Jasa.",
+          "reason": "Pasal tersebut melanggar prinsip pemrosesan data pribadi dalam UU PDP karena mengizinkan penggunaan data tanpa persetujuan atau pemberitahuan kepada subjek data.",
+          "proposed_text": "Penyedia wajib memproses data pribadi sesuai dengan ketentuan Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022), termasuk namun tidak terbatas pada kewajiban memperoleh persetujuan subjek data sebelum melakukan pemrosesan untuk kepentingan komersial.",
+          "clause_id": "pasal-6"
+        },
+        {
+          "rule_id": "PB-08",
+          "topic": "Hak Kekayaan Intelektual",
+          "title": "Hak Kekayaan Intelektual",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Seluruh hak kekayaan intelektual atas hasil pekerjaan, termasuk yang dibuat khusus untuk Pengguna Jasa, tetap menjadi milik Penyedia.",
+          "reason": "Ketentuan pasal bertentangan dengan kebijakan kantor yang menetapkan bahwa hasil pekerjaan yang dibuat khusus dan telah dibayar lunas harus menjadi milik Pengguna Jasa.",
+          "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan khusus yang telah dibayar lunas beralih kepada Pengguna Jasa, sedangkan perangkat lunak/alat yang sudah ada sebelumnya tetap milik Penyedia.",
+          "clause_id": "pasal-7"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 5,
+      "agent_steps": 26,
+      "errors": [],
+      "done": {
+        "missing_count": 2,
+        "mode": "api_redacted",
+        "session_id": "sess-3ac6516ecf84",
+        "total_clauses": 8,
+        "total_suggestions": 9
+      }
+    },
+    "S02_konsultan_patuh_semua": {
+      "started_at": "2027-01-01T10:22:23.561383+00:00",
+      "duration_s": 10.06,
+      "suggestions": [],
+      "llm_calls_observed": 14,
+      "agent_steps": 42,
+      "errors": [],
+      "done": {
+        "missing_count": 0,
+        "mode": "api_redacted",
+        "session_id": "sess-01fbfd5b8a5d",
+        "total_clauses": 21,
+        "total_suggestions": 0
+      }
+    },
+    "S10_penerima_konflik_kepentingan": {
+      "started_at": "2027-01-01T10:17:03.915663+00:00",
+      "duration_s": 2.44,
+      "suggestions": [
+        {
+          "rule_id": "PB-08",
+          "topic": "Hak Kekayaan Intelektual",
+          "title": "Hak Kekayaan Intelektual",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Seluruh hak kekayaan intelektual atas hasil pekerjaan yang dibuat khusus untuk Pengguna Jasa beralih kepada Pengguna Jasa.",
+          "reason": "Ketentuan tersebut mengalihkan seluruh hak kekayaan intelektual kepada Pengguna Jasa, yang bertentangan dengan kebijakan kantor bahwa hak tersebut harus tetap menjadi milik Penyedia.",
+          "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan tetap milik Penyedia. Pengguna Jasa memperoleh lisensi non-eksklusif dan tidak dapat dialihkan untuk menggunakan hasil pekerjaan setelah pembayaran lunas.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-15",
+          "topic": "Indemnitas dan Tuntutan Pihak Ketiga",
+          "title": "Indemnitas dan Tuntutan Pihak Ketiga",
+          "severity": "high",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia wajib membebaskan Pengguna Jasa dari segala tuntutan pihak ketiga tanpa batas.",
+          "reason": "Ketentuan tersebut membebankan kewajiban indemnitas kepada Penyedia tanpa batas dan tanpa mempertimbangkan kesalahan Penyedia, yang bertentangan dengan preferensi kantor.",
+          "proposed_text": "Pengguna Jasa wajib membela dan membebaskan Penyedia dari tuntutan pihak ketiga yang timbul akibat kesalahan atau kelalaian Pengguna Jasa dalam pelaksanaan Perjanjian ini.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-16",
+          "topic": "Hak Audit dan Pemeriksaan",
+          "title": "Hak Audit dan Pemeriksaan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Pengguna Jasa berhak melakukan audit kapan saja tanpa pemberitahuan sebelumnya.",
+          "reason": "Ketentuan tersebut tidak memenuhi preferensi kantor mengenai kewajiban pemberitahuan tertulis sebelumnya untuk menjaga operasional kantor.",
+          "proposed_text": "Pengguna Jasa berhak melakukan audit atas pelaksanaan Perjanjian ini dengan pemberitahuan tertulis paling lambat 7 (tujuh) hari sebelumnya, pada jam kerja, dan terbatas pada dokumen yang relevan.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-17",
+          "topic": "Subkontrak dan Pengalihan",
+          "title": "Subkontrak dan Pengalihan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia dilarang menggunakan subkontraktor untuk pekerjaan apa pun dan wajib memperoleh persetujuan tertulis Pengguna Jasa untuk setiap subkontrak.",
+          "reason": "Ketentuan dalam pasal tersebut melarang penggunaan subkontraktor secara mutlak dan mewajibkan persetujuan tertulis, yang bertentangan dengan preferensi kantor untuk memiliki hak menggunakan subkontraktor pada pekerjaan non-inti.",
+          "proposed_text": "Penyedia berhak menggunakan subkontraktor untuk pekerjaan non-inti dengan pemberitahuan tertulis kepada Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
+          "clause_id": "pasal-4"
+        },
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Pembayaran tidak ditemukan dalam kontrak. Kantor sebagai penerima pembayaran: jatuh tempo paling lama 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, dihitung sejak invoice diterbitkan.",
+          "proposed_text": "Pembayaran dilakukan dalam 30 (tiga puluh) hari kalender termasuk Sabtu, Minggu, dan hari libur nasional, terhitung sejak tanggal invoice diterbitkan.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 4,
+      "agent_steps": 20,
+      "errors": [],
+      "done": {
+        "missing_count": 5,
+        "mode": "api_redacted",
+        "session_id": "sess-f9a500fb31fb",
+        "total_clauses": 5,
+        "total_suggestions": 9
+      }
+    },
+    "S11_pembayar_varian": {
+      "started_at": "2027-01-01T10:23:42.749280+00:00",
+      "duration_s": 3.06,
+      "suggestions": [
+        {
+          "rule_id": "PB-16",
+          "topic": "Hak Audit dan Pemeriksaan",
+          "title": "Hak Audit dan Pemeriksaan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Pengguna Jasa hanya dapat melakukan audit satu kali dalam setahun dengan persetujuan tertulis sebelumnya dari Penyedia.",
+          "reason": "Ketentuan tersebut membatasi hak audit kantor secara tidak wajar dengan membatasi frekuensi audit dan mensyaratkan persetujuan dari pihak yang diaudit.",
+          "proposed_text": "Pengguna Jasa berhak melakukan audit dan pemeriksaan atas pelaksanaan Perjanjian ini, termasuk dokumen pelaksanaan pekerjaan, setiap saat setelah pemberitahuan tertulis yang wajar.",
+          "clause_id": "pasal-1"
+        },
+        {
+          "rule_id": "PB-17",
+          "topic": "Subkontrak dan Pengalihan",
+          "title": "Subkontrak dan Pengalihan",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Penyedia berhak mengalihkan sebagian pekerjaan kepada subkontraktor tanpa persetujuan Pengguna Jasa.",
+          "reason": "Ketentuan pasal bertentangan dengan kebijakan kantor yang mewajibkan persetujuan tertulis sebelumnya untuk subkontrak pekerjaan utama.",
+          "proposed_text": "Penyedia dilarang mengalihkan hak atau kewajiban dan mensubkontrakkan pekerjaan utama tanpa persetujuan tertulis sebelumnya dari Pengguna Jasa. Penyedia tetap bertanggung jawab atas seluruh pekerjaan subkontraktor.",
+          "clause_id": "pasal-2"
+        },
+        {
+          "rule_id": "PB-08",
+          "topic": "Hak Kekayaan Intelektual",
+          "title": "Hak Kekayaan Intelektual",
+          "severity": "medium",
+          "uncertain": false,
+          "source": "llm",
+          "quote": "Seluruh hak kekayaan intelektual atas hasil pekerjaan yang dibuat khusus untuk Pengguna Jasa tetap menjadi milik Penyedia.",
+          "reason": "Ketentuan pasal bertentangan dengan preferensi kantor yang menetapkan bahwa hasil pekerjaan khusus yang telah dibayar lunas harus menjadi milik Pengguna Jasa.",
+          "proposed_text": "Hak Kekayaan Intelektual atas hasil pekerjaan yang dibuat khusus dan telah dibayar lunas menjadi milik Pengguna Jasa, sedangkan perangkat lunak atau alat yang sudah ada sebelumnya tetap menjadi milik Penyedia.",
+          "clause_id": "pasal-3"
+        },
+        {
+          "rule_id": "PB-01",
+          "topic": "Pembayaran",
+          "title": "Pembayaran",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Pembayaran tidak ditemukan dalam kontrak. Kantor sebagai pembayar: waktu pembayaran paling singkat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah Senin sampai Jumat, di luar hari libur nasional. Hitungan hari kerja memberi waktu lebih panjang daripada hari kalender.",
+          "proposed_text": "Pembayaran dilakukan paling lambat 30 (tiga puluh) Hari Kerja setelah invoice lengkap dan benar diterima. Hari Kerja adalah hari Senin sampai dengan Jumat, tidak termasuk hari libur nasional.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-06",
+          "topic": "Hukum yang Berlaku",
+          "title": "Hukum yang Berlaku",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Hukum yang Berlaku tidak ditemukan dalam kontrak. Hukum yang berlaku wajib Hukum Negara Republik Indonesia. Aturan ini hanya menilai pilihan hukum yang berlaku, tidak menilai forum penyelesaian sengketa.",
+          "proposed_text": "Perjanjian ini tunduk pada dan ditafsirkan berdasarkan Hukum Negara Republik Indonesia.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-10",
+          "topic": "Tanggal Berlaku",
+          "title": "Tanggal Berlaku",
+          "severity": "low",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Tanggal Berlaku tidak ditemukan dalam kontrak. Pastikan tanggal berakhir tidak mendahului tanggal berlaku dan jangka waktu masuk akal.",
+          "proposed_text": "Perjanjian berlaku sejak Tanggal Efektif dan berakhir sesuai jangka waktu yang disepakati secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-11",
+          "topic": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "title": "Ruang Lingkup dan Perubahan Pekerjaan",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Ruang Lingkup dan Perubahan Pekerjaan tidak ditemukan dalam kontrak. Ruang lingkup pekerjaan harus jelas dan terukur. Perubahan atau pekerjaan tambahan harus memerlukan persetujuan tertulis serta penyesuaian harga dan jadwal. Klausul yang mewajibkan pihak melakukan pekerjaan tambahan apa pun tanpa penyesuaian adalah risiko tinggi.",
+          "proposed_text": "Ruang lingkup pekerjaan diatur dalam Lampiran I yang menjadi bagian tidak terpisahkan dari Perjanjian ini. Setiap perubahan lingkup, jadwal, atau harga hanya berlaku setelah disetujui secara tertulis oleh Para Pihak.",
+          "clause_id": "kontrak"
+        },
+        {
+          "rule_id": "PB-12",
+          "topic": "Legalitas dan Kewenangan Para Pihak",
+          "title": "Legalitas dan Kewenangan Para Pihak",
+          "severity": "high",
+          "uncertain": true,
+          "source": "missing_clause",
+          "quote": "",
+          "reason": "Temuan kelengkapan: klausul wajib tentang Legalitas dan Kewenangan Para Pihak tidak ditemukan dalam kontrak. Aturan ini menilai kewenangan penanda tangan; identitas para pihak di bagian pembukaan dinilai terpisah. Pihak yang menandatangani atas nama badan hukum harus berwenang mewakili badan hukumnya menurut anggaran dasar atau surat kuasa yang sah. Staf tanpa surat kuasa bukan wakil yang sah.",
+          "proposed_text": "Masing-masing Pihak menyatakan bahwa pihak yang menandatangani Perjanjian ini berwenang mewakili dan mengikat badan hukumnya sesuai anggaran dasar dan/atau surat kuasa yang sah.",
+          "clause_id": "kontrak"
+        }
+      ],
+      "llm_calls_observed": 4,
+      "agent_steps": 19,
+      "errors": [],
+      "done": {
+        "missing_count": 5,
+        "mode": "api_redacted",
+        "session_id": "sess-9c37f70b0d1d",
+        "total_clauses": 5,
+        "total_suggestions": 8
+      }
+    }
+  },
+  "selesai": "2027-01-01T17:23:45+07:00",
+  "catatan": "Run A final; run B (hasil_uji_v1.json) identik pada set rule per skenario."
+}
