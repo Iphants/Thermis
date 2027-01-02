@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -18,6 +19,7 @@ type Config struct {
 	BaseURL string
 	APIKey  string
 	Model   string
+	ZDR     bool
 	Timeout time.Duration
 }
 
@@ -34,7 +36,17 @@ func LoadConfigFromEnv() Config {
 		BaseURL: strings.TrimRight(baseURL, "/"),
 		APIKey:  strings.TrimSpace(os.Getenv("LLM_API_KEY")),
 		Model:   model,
+		ZDR:     parseEnvBool(os.Getenv("LLM_ZDR")),
 		Timeout: 60 * time.Second,
+	}
+}
+
+func parseEnvBool(v string) bool {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
 	}
 }
 
@@ -57,6 +69,7 @@ type chatRequest struct {
 	MaxTokens      int             `json:"max_tokens,omitempty"`
 	Stream         bool            `json:"stream"`
 	ResponseFormat *responseFormat `json:"response_format,omitempty"`
+	Provider       map[string]any  `json:"provider,omitempty"`
 }
 
 type responseFormat struct {
@@ -114,32 +127,50 @@ func (c *Client) complete(ctx context.Context, systemPrompt, userPrompt string, 
 	if jsonMode {
 		reqBody.ResponseFormat = &responseFormat{Type: "json_object"}
 	}
+	if c.cfg.ZDR {
+		// OpenRouter provider-routing preferences: restrict to ZDR endpoints
+		// and exclude providers that may store/train on prompts.
+		reqBody.Provider = map[string]any{"zdr": true, "data_collection": "deny"}
+	}
 	payload, err := json.Marshal(reqBody)
 	if err != nil {
 		return "", fmt.Errorf("marshal request: %w", err)
 	}
 
 	endpoint := c.cfg.BaseURL + "/chat/completions"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
-	if err != nil {
-		return "", fmt.Errorf("build request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	if c.cfg.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.cfg.APIKey)
-	}
+	const maxAttempts = 4
+	var body []byte
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
+		if err != nil {
+			return "", fmt.Errorf("build request: %w", err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		if c.cfg.APIKey != "" {
+			req.Header.Set("Authorization", "Bearer "+c.cfg.APIKey)
+		}
 
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("call %s: %w", endpoint, err)
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if err != nil {
-		return "", fmt.Errorf("read response: %w", err)
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return "", fmt.Errorf("call %s: %w", endpoint, err)
+		}
+		body, err = io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+		resp.Body.Close()
+		if err != nil {
+			return "", fmt.Errorf("read response: %w", err)
+		}
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			break
+		}
+		if resp.StatusCode == http.StatusTooManyRequests && attempt < maxAttempts {
+			wait := retryAfter(resp.Header.Get("Retry-After"), attempt)
+			select {
+			case <-time.After(wait):
+				continue
+			case <-ctx.Done():
+				return "", ctx.Err()
+			}
+		}
 		return "", fmt.Errorf("llm status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
@@ -154,4 +185,20 @@ func (c *Client) complete(ctx context.Context, systemPrompt, userPrompt string, 
 		return "", fmt.Errorf("empty llm choices")
 	}
 	return strings.TrimSpace(parsed.Choices[0].Message.Content), nil
+}
+
+// retryAfter respects an OpenRouter/provider Retry-After header (seconds),
+// with a small exponential fallback when the header is absent.
+func retryAfter(header string, attempt int) time.Duration {
+	if sec, err := strconv.Atoi(strings.TrimSpace(header)); err == nil && sec >= 0 {
+		if sec > 30 {
+			sec = 30
+		}
+		return time.Duration(sec) * time.Second
+	}
+	wait := time.Duration(attempt*2) * time.Second
+	if wait > 15*time.Second {
+		wait = 15 * time.Second
+	}
+	return wait
 }
