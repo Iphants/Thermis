@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -137,26 +138,39 @@ func (c *Client) complete(ctx context.Context, systemPrompt, userPrompt string, 
 	}
 
 	endpoint := c.cfg.BaseURL + "/chat/completions"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
-	if err != nil {
-		return "", fmt.Errorf("build request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	if c.cfg.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.cfg.APIKey)
-	}
+	const maxAttempts = 4
+	var body []byte
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
+		if err != nil {
+			return "", fmt.Errorf("build request: %w", err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		if c.cfg.APIKey != "" {
+			req.Header.Set("Authorization", "Bearer "+c.cfg.APIKey)
+		}
 
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("call %s: %w", endpoint, err)
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if err != nil {
-		return "", fmt.Errorf("read response: %w", err)
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return "", fmt.Errorf("call %s: %w", endpoint, err)
+		}
+		body, err = io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+		resp.Body.Close()
+		if err != nil {
+			return "", fmt.Errorf("read response: %w", err)
+		}
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			break
+		}
+		if resp.StatusCode == http.StatusTooManyRequests && attempt < maxAttempts {
+			wait := retryAfter(resp.Header.Get("Retry-After"), attempt)
+			select {
+			case <-time.After(wait):
+				continue
+			case <-ctx.Done():
+				return "", ctx.Err()
+			}
+		}
 		return "", fmt.Errorf("llm status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
@@ -171,4 +185,20 @@ func (c *Client) complete(ctx context.Context, systemPrompt, userPrompt string, 
 		return "", fmt.Errorf("empty llm choices")
 	}
 	return strings.TrimSpace(parsed.Choices[0].Message.Content), nil
+}
+
+// retryAfter respects an OpenRouter/provider Retry-After header (seconds),
+// with a small exponential fallback when the header is absent.
+func retryAfter(header string, attempt int) time.Duration {
+	if sec, err := strconv.Atoi(strings.TrimSpace(header)); err == nil && sec >= 0 {
+		if sec > 30 {
+			sec = 30
+		}
+		return time.Duration(sec) * time.Second
+	}
+	wait := time.Duration(attempt*2) * time.Second
+	if wait > 15*time.Second {
+		wait = 15 * time.Second
+	}
+	return wait
 }

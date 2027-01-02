@@ -125,3 +125,25 @@ func TestClientComplete_ZDROnlyWhenEnabled(t *testing.T) {
 		t.Fatalf("want provider zdr=true & data_collection=deny, got %#v", provider)
 	}
 }
+
+func TestClientComplete_Retries429(t *testing.T) {
+	attempts := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts++
+		if attempts == 1 {
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":{"message":"overloaded"}}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"ok"}}]}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient(Config{BaseURL: srv.URL + "/v1", Model: "m"})
+	out, err := c.Complete(context.Background(), "sys", "usr")
+	if err != nil || out != "ok" || attempts != 2 {
+		t.Fatalf("want retry then ok; out=%q err=%v attempts=%d", out, err, attempts)
+	}
+}
