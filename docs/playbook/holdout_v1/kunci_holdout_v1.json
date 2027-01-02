@@ -1,0 +1,89 @@
+{
+  "versi": "1.0",
+  "status": "HOLDOUT v1 — disusun terpisah dari suite tuning; jangan diubah setelah run pertama",
+  "catatan": "Skor holdout hanya menghitung saran substantif (source != missing_clause). Missing-clause dicatat terpisah karena id rule yang sama bisa muncul dari keyword yang tidak cocok dengan parafrase.",
+  "skenario": [
+    {
+      "kode": "H01_pengamanan_gedung",
+      "file": "H01_pengamanan_gedung.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02",
+        "PB-11",
+        "PB-19"
+      ],
+      "tidak_boleh_muncul": [],
+      "llm_expected": 4,
+      "catatan": "Kalimat baru; PB-06 ditulis 'diatur berdasarkan hukum Negara Republik Indonesia' (uji sinonim). PB-03 adalah kontrol patuh."
+    },
+    {
+      "kode": "H02_penerjemahan_dokumen",
+      "file": "H02_penerjemahan_dokumen.docx",
+      "posisi_kantor": "penerima_pembayaran",
+      "harus_muncul": [],
+      "tidak_boleh_muncul": [
+        "PB-01",
+        "PB-03",
+        "PB-06",
+        "PB-08",
+        "PB-10",
+        "PB-12",
+        "PB-13",
+        "PB-15",
+        "PB-16",
+        "PB-17"
+      ],
+      "llm_expected": 7,
+      "catatan": "Baseline bersih khusus posisi penerima pembayaran; PB-11 ruang lingkup memang tidak ada -> missing_clause diabaikan di skor holdout."
+    },
+    {
+      "kode": "H03_pelatihan_karyawan",
+      "file": "H03_pelatihan_karyawan.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-01",
+        "PB-04",
+        "PB-14"
+      ],
+      "tidak_boleh_muncul": [],
+      "llm_expected": 3,
+      "catatan": "Uji sinonim: 'Pelunasan' (bukan pembayaran/invoice/tagihan), 'diperbaharui otomatis' (tanpa 'secara'), 'diatur berdasarkan hukum' (bukan hukum yang berlaku)."
+    },
+    {
+      "kode": "H04_pengadaan_atk",
+      "file": "H04_pengadaan_atk.docx",
+      "posisi_kantor": "pembayar",
+      "harus_muncul": [
+        "PB-01",
+        "PB-02"
+      ],
+      "tidak_boleh_muncul": [
+        "PB-06",
+        "PB-09",
+        "PB-10",
+        "PB-11",
+        "PB-14",
+        "PB-18"
+      ],
+      "llm_expected": 5,
+      "catatan": "Kontrol negative: pajak sudah tegas, arbitrase nasional, force majeure 10 hari, jangka waktu valid."
+    },
+    {
+      "kode": "H05_pembukuan_akuntansi",
+      "file": "H05_pembukuan_akuntansi.docx",
+      "posisi_kantor": "",
+      "harus_muncul": [
+        "PB-06",
+        "PB-13",
+        "PB-15",
+        "PB-16",
+        "PB-17",
+        "PB-18"
+      ],
+      "tidak_boleh_muncul": [],
+      "llm_expected": 7,
+      "catatan": "Parafrase dari aturan yang sama dengan kata berbeda; posisi netral memakai aturan dasar."
+    }
+  ]
+}

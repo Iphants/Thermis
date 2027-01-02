@@ -26,7 +26,7 @@ const (
 	ActionAccept DecisionAction = "accept"
 	ActionEdit   DecisionAction = "edit"
 	ActionReject DecisionAction = "reject"
-	ActionUndo DecisionAction = "undo"
+	ActionUndo   DecisionAction = "undo"
 )
 
 type ToolName string
@@ -52,8 +52,8 @@ type Suggestion struct {
 	ClauseID     string           `json:"clause_id"`
 	Quote        string           `json:"quote"`
 	RuleID       string           `json:"rule_id"`
-	Title		 string 		  `json:"title,omitempty"`
-	Topic 		 string 		  `json:"topic,omitempty"`
+	Title        string           `json:"title,omitempty"`
+	Topic        string           `json:"topic,omitempty"`
 	Reason       string           `json:"reason"`
 	ProposedText string           `json:"proposed_text"`
 	Severity     Severity         `json:"severity"`

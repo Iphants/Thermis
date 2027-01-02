@@ -16,12 +16,22 @@ import (
 type EmitFunc func(types.StreamEvent) error
 
 type Agent struct {
-	rules []tools.PlaybookRule
-	llm   *llm.Client
+	rules    []tools.PlaybookRule
+	llm      *llm.Client
+	position string
 }
 
 func New(rules []tools.PlaybookRule, llmClient *llm.Client) *Agent {
 	return &Agent{rules: rules, llm: llmClient}
+}
+
+// WithPosition returns a shallow copy of the agent that evaluates position-
+// dependent rules for the company's role ("pembayar" or
+// "penerima_pembayaran"). Unknown positions leave the base rules intact.
+func (a *Agent) WithPosition(posisi string) *Agent {
+	cp := *a
+	cp.position = strings.ToLower(strings.TrimSpace(posisi))
+	return &cp
 }
 
 type ReviewOutput struct {
@@ -116,6 +126,7 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 
 	red := redactor.NewSession()
 	redacted := make([]string, len(clauses))
+	matchedIDs := make(map[string]bool)
 	for i, c := range clauses {
 		redacted[i] = red.Redact(c.Text)
 	}
@@ -129,6 +140,7 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 			"model":           a.llm.Config().Model,
 			"redaction_count": red.Count(),
 			"total_clauses":   len(clauses),
+			"posisi_kantor":   a.position,
 		},
 	})
 	emitStep(types.ToolRedaksiLokal, "done", fmt.Sprintf("%d pasal", len(clauses)), fmt.Sprintf("%d entitas disamarkan", red.Count()))
@@ -152,8 +164,11 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 	for i, c := range clauses {
 		_ = emit(types.StreamEvent{Type: "clause", Data: c})
 
-		matched := tools.CekPlaybook(c, a.rules)
+		matched := tools.CekPlaybook(c, a.rules, a.position)
 		emitStep(types.ToolCekPlaybook, "done", c.ClauseID, fmt.Sprintf("%d aturan cocok", len(matched)))
+		for _, rule := range matched {
+			matchedIDs[rule.RuleID] = true
+		}
 
 		for _, rule := range matched {
 			title := rule.Title
@@ -178,6 +193,23 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
 						Source:       "deterministic",
+						Uncertain:    res.Uncertain,
+					})
+				} else if !res.Triggered && rule.Mode != "deterministic_months" {
+					// The keyword matched but no measurable number was found.
+					// Do not stay silent: an undefined period/threshold is itself
+					// a risk that a legal officer should verify.
+					addSuggestion(types.Suggestion{
+						ClauseID:     c.ClauseID,
+						Quote:        truncate(c.Text, 120),
+						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
+						Reason:       fmt.Sprintf("Perlu verifikasi manual: aturan %s cocok dengan klausul ini, tetapi angka yang dapat diperiksa tidak ditemukan (%s). Pastikan ambang/angka waktu dinyatakan tegas dan tidak multitafsir.", rule.RuleID, res.Summary),
+						ProposedText: rule.ProposedTemplate,
+						Severity:     rule.Severity,
+						Source:       "deterministic_gap",
+						Uncertain:    true,
 					})
 				}
 
@@ -195,6 +227,19 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 						ProposedText: rule.ProposedTemplate,
 						Severity:     rule.Severity,
 						Source:       "deterministic",
+						Uncertain:    true,
+					})
+				} else if len(res.FoundDates) == 0 {
+					addSuggestion(types.Suggestion{
+						ClauseID:     c.ClauseID,
+						Quote:        truncate(c.Text, 120),
+						RuleID:       rule.RuleID,
+						Title:        title,
+						Topic:        rule.Topic,
+						Reason:       fmt.Sprintf("Perlu verifikasi manual: aturan %s cocok dengan klausul ini, tetapi tanggal terstruktur tidak ditemukan (%s). Pastikan tanggal berlaku dan berakhir dinyatakan jelas.", rule.RuleID, res.Summary),
+						ProposedText: rule.ProposedTemplate,
+						Severity:     rule.Severity,
+						Source:       "deterministic_gap",
 						Uncertain:    true,
 					})
 				}
@@ -226,12 +271,42 @@ func (a *Agent) run(ctx context.Context, sessionID, filename string, clauses []t
 		}
 	}
 
+	// Completeness check: rules marked wajib_ada should be present somewhere
+	// in the contract. Presence is detected by keyword matching above; a rule
+	// that never matched any clause is reported as a contract-level finding.
+	// ClauseID "kontrak" is a sentinel for "not attached to a specific clause".
+	missingCount := 0
+	for _, baseRule := range a.rules {
+		rule := baseRule.ForPosition(a.position)
+		if !rule.WajibAda || matchedIDs[rule.RuleID] {
+			continue
+		}
+		title := rule.Title
+		if strings.TrimSpace(title) == "" {
+			title = rule.Topic
+		}
+		missingCount++
+		addSuggestion(types.Suggestion{
+			ClauseID:     "kontrak",
+			Quote:        "",
+			RuleID:       rule.RuleID,
+			Title:        title,
+			Topic:        rule.Topic,
+			Reason:       fmt.Sprintf("Temuan kelengkapan: klausul wajib tentang %s tidak ditemukan dalam kontrak. %s", rule.Topic, rule.Description),
+			ProposedText: rule.ProposedTemplate,
+			Severity:     rule.Severity,
+			Source:       "missing_clause",
+			Uncertain:    true,
+		})
+	}
+
 	_ = emit(types.StreamEvent{
 		Type: "done",
 		Data: map[string]any{
 			"session_id":        sessionID,
 			"total_clauses":     len(clauses),
 			"total_suggestions": len(suggestions),
+			"missing_count":     missingCount,
 			"mode":              mode,
 		},
 	})
@@ -253,19 +328,45 @@ type llmVerdict struct {
 }
 
 func (a *Agent) evalWithLLM(ctx context.Context, c types.Clause, redactedText string, rule tools.PlaybookRule) (*types.Suggestion, error) {
-	sys := "Asisten review kontrak berbasis bukti. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool). Set uncertain=true jika ragu."
-	user := fmt.Sprintf("ATURAN %s (%s): %s\nCONTOH: %s\n\nPASAL (%s):\n%s",
-		rule.RuleID, rule.Topic, rule.Description, rule.ProposedTemplate, c.Heading, redactedText)
+	sys := "Asisten review kontrak berbasis bukti. Nilai violated=true hanya bila ketentuan PASAL benar-benar bertentangan dengan ATURAN; ketentuan tambahan di luar cakupan ATURAN bukan pelanggaran (misalnya forum sengketa tidak dinilai oleh aturan tentang hukum yang berlaku). Jika PASAL di luar cakupan ATURAN atau ATURAN tidak berlaku untuk hal yang diatur PASAL, set violated=false dan uncertain=false (jangan buat saran). Jika PASAL memang dalam cakupan tetapi ambigu, kurang informasi, atau tidak secara tegas melanggar, set violated=false dan uncertain=true. Jika sifat aturan preferensi_kantor, reason tidak boleh menyebut melanggar undang-undang. quote wajib disalin persis dari PASAL. Jangan mengarang nomor pasal atau putusan. Jawab hanya JSON valid tanpa markdown dengan kunci: violated (bool), quote (kutipan persis), reason (bahasa Indonesia singkat), proposed_text (usulan revisi), uncertain (bool)."
+	user := fmt.Sprintf("ATURAN %s (%s): %s\nUSULAN KALIMAT: %s", rule.RuleID, rule.Topic, rule.Description, rule.ProposedTemplate)
+	if rule.Sifat != "" {
+		user += "\nSIFAT ATURAN: " + rule.Sifat
+	}
+	if len(rule.DasarHukum) > 0 {
+		user += "\nDASAR HUKUM (konteks, jangan mengarang di luar ini): " + strings.Join(rule.DasarHukum, "; ")
+	}
+	if a.position != "" {
+		user += "\nPOSISI KANTOR: " + a.position
+	}
+	user += fmt.Sprintf("\n\nPASAL (%s):\n%s", c.Heading, redactedText)
 
 	raw, err := a.llm.CompleteJSON(ctx, sys, user)
 	if err != nil {
 		return nil, err
 	}
+	clean := stripCodeFence(raw)
 	var v llmVerdict
-	if err := json.Unmarshal([]byte(stripCodeFence(raw)), &v); err != nil {
-		return nil, fmt.Errorf("invalid llm json: %w", err)
-	}
-	if !v.Violated && !v.Uncertain {
+	if err := json.Unmarshal([]byte(clean), &v); err != nil {
+		// Some models occasionally wrap the requested object in a one-item
+		// array. Accept that harmless variation instead of falling back to a
+		// manual-review suggestion for a perfectly valid "not violated" answer.
+		var arr []llmVerdict
+		if err2 := json.Unmarshal([]byte(clean), &arr); err2 != nil {
+			return nil, fmt.Errorf("invalid llm json: %w", err)
+		}
+		found := false
+		for i := range arr {
+			if arr[i].Violated || arr[i].Uncertain {
+				v = arr[i]
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, nil
+		}
+	} else if !v.Violated && !v.Uncertain {
 		return nil, nil
 	}
 	quote := strings.TrimSpace(v.Quote)

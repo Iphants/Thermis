@@ -12,8 +12,8 @@ func loadTestRules(t *testing.T) []PlaybookRule {
 	if err != nil {
 		t.Fatalf("load playbook: %v", err)
 	}
-	if len(rules) != 10 {
-		t.Fatalf("want 10 rules, got %d", len(rules))
+	if len(rules) != 19 {
+		t.Fatalf("want 19 rules, got %d", len(rules))
 	}
 	return rules
 }
@@ -95,5 +95,61 @@ func TestDeterministicTools_NoFalsePositivesAndViolations(t *testing.T) {
 	}
 	if res := CekTanggal(types.Clause{Text: "Berlaku 1 Januari 2027 sampai dengan 31 Desember 2027."}); res.Violated {
 		t.Fatalf("false positive on valid Indonesian dates: %+v", res)
+	}
+}
+
+func TestPositionVariantPB01(t *testing.T) {
+	rules := loadTestRules(t)
+	base := ruleByID(t, rules, "PB-01")
+
+	// Kantor sebagai pembayar: minta tempo minimal 30 Hari Kerja.
+	pembayar := base.ForPosition("pembayar")
+	if pembayar.MinDays == nil || *pembayar.MinDays != 30 || pembayar.MaxDays != nil || pembayar.DayBasis != "kerja" {
+		t.Fatalf("unexpected pembayar variant: %+v", pembayar)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 15 (lima belas) Hari Kerja setelah invoice diterima."}, pembayar); !res.Violated {
+		t.Fatalf("pembayar: 15 hari kerja should violate min 30: %+v", res)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 30 (tiga puluh) Hari Kerja setelah invoice diterima."}, pembayar); res.Violated {
+		t.Fatalf("pembayar: 30 hari kerja should pass: %+v", res)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 30 (tiga puluh) hari kalender setelah invoice diterima."}, pembayar); !res.Violated || !res.Uncertain {
+		t.Fatalf("pembayar: hari kalender should be flagged as basis mismatch: %+v", res)
+	}
+
+	// Kantor sebagai penerima pembayaran: minta jatuh tempo maksimal 30 hari kalender.
+	penerima := base.ForPosition("penerima_pembayaran")
+	if penerima.MaxDays == nil || *penerima.MaxDays != 30 || penerima.MinDays != nil || penerima.DayBasis != "kalender" {
+		t.Fatalf("unexpected penerima variant: %+v", penerima)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 30 (tiga puluh) hari kalender setelah invoice diterima."}, penerima); res.Violated {
+		t.Fatalf("penerima: 30 hari kalender should pass: %+v", res)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 60 (enam puluh) hari kalender setelah invoice diterima."}, penerima); !res.Violated {
+		t.Fatalf("penerima: 60 hari kalender should violate max 30: %+v", res)
+	}
+	if res := HitungBatas(types.Clause{Text: "Pembayaran paling lambat 30 (tiga puluh) hari kerja setelah invoice diterima."}, penerima); !res.Violated || !res.Uncertain {
+		t.Fatalf("penerima: hari kerja should be flagged as basis mismatch: %+v", res)
+	}
+
+	// Posisi kosong/tidak dikenal tetap memakai aturan dasar (kompatibel).
+	if got := base.ForPosition(""); got.MaxDays == nil || got.DayBasis != "" {
+		t.Fatalf("empty position should keep base rule: %+v", got)
+	}
+
+	// CekPlaybook meneruskan posisi ke resolusi varian.
+	c := types.Clause{Heading: "Pasal 1 — Pembayaran", Text: "Pembayaran dilakukan paling lambat 30 Hari Kerja setelah invoice diterima."}
+	matched := CekPlaybook(c, rules, "pembayar")
+	found := false
+	for _, r := range matched {
+		if r.RuleID == "PB-01" {
+			found = true
+			if r.MinDays == nil || *r.MinDays != 30 || r.DayBasis != "kerja" {
+				t.Fatalf("CekPlaybook did not resolve pembayar variant: %+v", r)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("CekPlaybook did not match PB-01")
 	}
 }
