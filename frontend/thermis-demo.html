@@ -612,6 +612,7 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
   const replies = new Map();
   function card(s, i) {
     const label = severity[s.severity] || "Informasi";
+    const missingClause = s.source === "missing_clause";
     const clause = clauses.find(c => c.clause_id === s.clause_id);
     const title = s.title?.trim() || (clause ? heading(clause) : s.clause_id);
     const topic = s.topic?.trim() || sources[s.source] || s.source;
@@ -627,9 +628,12 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
         <span class="s-rule">${esc(s.rule_id)} · ${esc(topic)}</span></div>
       <h3 class="s-title">${esc(title)}</h3>
       ${manual && topic !== sources.hybrid ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
-      <blockquote class="s-quote">${esc(s.quote)}</blockquote><p class="s-why">${esc(reason)}</p>
+      ${missingClause ? '<p class="s-why">Klausul belum ada di kontrak</p>' : `<blockquote class="s-quote">${esc(s.quote)}</blockquote>`}
+      <p class="s-why">${esc(reason)}</p>
       ${stale ? '<div class="s-status stale"><span class="st-ico" aria-hidden="true">!</span>Kedaluwarsa · Berkas telah diganti.</div>' :
-        applied(s) ? '<div class="s-status ok"><span class="st-ico" aria-hidden="true">✓</span><span>Diterapkan di draf kerja <span class="muted">· Dokumen asli tidak berubah</span></span></div>' :
+        applied(s) ? `<div class="s-status ok"><span class="st-ico" aria-hidden="true">✓</span><span>${missingClause
+          ? 'Dicatat · belum disisipkan ke dokumen'
+          : 'Diterapkan di draf kerja <span class="muted">· Dokumen asli tidak berubah</span>'}</span></div>` :
         decided ? '<div class="s-status rejected">Ditolak</div>' : ""}
       <div class="redline" aria-label="Usulan revisi">
         ${original ? `<div class="rl-line rl-minus"><span class="rl-sign">−</span><span class="rl-text">${esc(original)}</span></div>` : ""}
@@ -640,8 +644,8 @@ dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
       <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button><button class="btn ghost sm" data-action="undo">Urungkan</button>' :
         `<button class="btn primary sm" data-action="accept">Terima</button>
         <button class="btn ghost sm" data-action="edit">Edit</button>
-        <button class="btn quiet sm" data-action="alternative">Minta alternatif</button>
-        <button class="btn quiet sm" data-action="why">Mengapa?</button>
+        ${missingClause ? "" : `<button class="btn quiet sm" data-action="alternative">Minta alternatif</button>
+        <button class="btn quiet sm" data-action="why">Mengapa?</button>`}
         <button class="btn quiet sm danger right" data-action="reject">Tolak</button>
         ${edit ? '<button class="btn quiet sm" data-action="cancel">Batal</button>' : ""}`}</div></article>`;
   }
