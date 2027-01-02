@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermis — Review kontrak</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1e1a'/%3E%3Cpath d='M9 8h8l5 5v11H9z' fill='none' stroke='%23f8f3e8' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%23c4562f'/%3E%3C/svg%3E">
+<style>
+/* ---------- Thermis demo · standalone ---------------------------------- */
+
+:root{
+  --paper:#f2eee4; --paper-bright:#faf7ef; --paper-deep:#e9e1d1; --surface:#fbf8f0;
+  --ink:#18261f; --ink-soft:#35463d; --muted:#5e685f; --muted-light:#7b847c;
+  --line:rgba(24,38,31,.14); --line-soft:rgba(24,38,31,.085); --line-strong:rgba(24,38,31,.24);
+  --forest:#0c1e1a; --forest-2:#122a24; --forest-3:#1b3b31; --cream:#f8f3e8; --cream-soft:rgba(248,243,232,.68);
+  --accent:#c4562f; --accent-ink:#9d3f21; --accent-soft:#f0d5c4; --sage:#b8c7b0; --gold:#e6b85c;
+  --high:#a43a20; --high-bg:#f6ddd2; --high-line:#d8a18c;
+  --med:#7d5b16; --med-bg:#f5e9cd; --med-line:#dfc890;
+  --ok:#235c42; --ok-bg:#dcebe1; --ok-line:#a8c6b5;
+  --stale:#66572e; --stale-bg:#f1ead7;
+  --display:"Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", "Segoe UI", Tahoma, sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --radius-xl:22px; --radius-lg:16px; --radius-md:12px; --radius-sm:9px;
+  --shadow-window:0 34px 80px -32px rgba(12,30,26,.36), 0 2px 3px rgba(12,30,26,.06), 0 0 0 1px rgba(12,30,26,.05);
+  --shadow-paper:0 16px 38px -20px rgba(29,32,24,.25), 0 1px 2px rgba(29,32,24,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(900px 460px at 92% -8%, rgba(196,86,47,.10), transparent 65%),
+    radial-gradient(760px 520px at -8% 22%, rgba(184,199,176,.26), transparent 68%),
+    var(--paper);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.22; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+[hidden]{display:none !important}
+button, textarea, input{font:inherit}
+button{color:inherit}
+button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.topbar button:focus-visible{outline-color:var(--gold)}
+::selection{background:rgba(230,184,92,.55); color:var(--ink)}
+.wrap{width:min(1428px, calc(100% - 48px)); margin-inline:auto; position:relative; z-index:1}
+.skip{position:absolute; left:-9999px; top:8px; background:var(--cream); color:var(--forest); padding:9px 14px; border-radius:8px; z-index:200; font-weight:600}
+.skip:focus{left:16px}
+.tnum{font-variant-numeric:tabular-nums}
+.eyebrow{display:flex; align-items:center; gap:10px; margin:0; font-size:10.5px; line-height:1.4; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--accent-ink)}
+.eyebrow-line{display:inline-block; width:26px; height:1px; background:currentColor; opacity:.65}
+.eyebrow.small{font-size:9.5px; letter-spacing:.15em; margin-bottom:5px}
+
+/* ---------- top bar ---------------------------------------------------- */
+.topbar{position:sticky; top:0; z-index:50; background:var(--forest); color:var(--cream); border-bottom:1px solid rgba(248,243,232,.08); box-shadow:0 10px 30px -22px rgba(12,30,26,.65)}
+.topbar-inner{min-height:62px; display:flex; align-items:center; gap:22px; padding-block:9px}
+.brand{display:flex; align-items:center; gap:9px; text-decoration:none; color:inherit; flex:0 0 auto}
+.brand-mark{width:28px; height:28px; display:block; flex:0 0 auto}
+.brand-name{font-family:var(--display); font-size:26px; line-height:1; letter-spacing:-.01em; padding-bottom:2px}
+.brand-tag{font-size:9px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:rgba(248,243,232,.46); border-left:1px solid rgba(248,243,232,.18); padding-left:10px; margin-left:2px}
+.nav{display:flex; align-items:center; gap:2px; padding:4px; border:1px solid rgba(248,243,232,.085); background:rgba(248,243,232,.045); border-radius:999px; margin-left:8px}
+.nav button{appearance:none; border:0; background:transparent; color:rgba(248,243,232,.68); padding:7px 13px 7px 11px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.005em; display:inline-flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap; transition:background .16s var(--ease-out), color .16s var(--ease-out)}
+.nav button:hover{color:var(--cream); background:rgba(248,243,232,.07)}
+.nav button[aria-selected="true"]{background:var(--cream); color:var(--forest)}
+.nav .tab-idx{font-family:var(--display); font-size:13px; font-weight:400; opacity:.6; line-height:1}
+.top-status{margin-left:auto; display:inline-flex; align-items:center; gap:8px; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:rgba(248,243,232,.6); white-space:nowrap}
+.live-dot{width:7px; height:7px; border-radius:50%; background:#9dd5b2; box-shadow:0 0 0 3px rgba(157,213,178,.14); flex:0 0 auto}
+.live-dot.small{width:6px; height:6px; box-shadow:none}
+
+/* ---------- view switching -------------------------------------------- */
+.workspace{padding-bottom:10px}
+.view{display:none}
+.view.active{display:block; animation:viewIn .36s var(--ease-out) both}
+@keyframes viewIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.view-hint{margin:12px 2px 0; font-size:11.8px; line-height:1.55; color:var(--muted)}
+.view-hint .hint-key{display:inline-block; padding:1px 6px; margin-right:4px; border-radius:4px; background:var(--paper-deep); color:var(--ink-soft); font-weight:700; font-size:10px; letter-spacing:.06em; text-transform:uppercase}
+.view-hint del{color:var(--high); text-decoration-thickness:1px}
+.view-hint ins{color:var(--ok); text-decoration:none; background:var(--ok-bg); border-radius:3px; padding:0 3px}
+
+/* ---------- buttons ---------------------------------------------------- */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:8px 13px; border:1px solid transparent; border-radius:var(--radius-sm); font-size:12.5px; font-weight:600; line-height:1.25; letter-spacing:.005em; cursor:pointer; background:transparent; color:var(--ink); transition:background .16s var(--ease-out), border-color .16s var(--ease-out), color .16s var(--ease-out), transform .1s var(--ease-out), opacity .16s; text-decoration:none; white-space:nowrap}
+.btn:hover{background:rgba(24,38,31,.055)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.btn.primary{background:var(--forest); color:var(--cream)}
+.btn.primary:hover:not(:disabled){background:var(--forest-3)}
+.btn.ghost{border-color:var(--line-strong); background:rgba(250,247,239,.35)}
+.btn.ghost:hover:not(:disabled){background:rgba(250,247,239,.88)}
+.btn.quiet{padding-inline:8px; color:var(--ink-soft)}
+.btn.quiet:hover:not(:disabled){background:rgba(24,38,31,.06); color:var(--ink)}
+.btn.quiet.danger{color:var(--high)}
+.btn.quiet.danger:hover{background:var(--high-bg)}
+.btn.sm{min-height:31px; padding:5px 9px; font-size:11.5px; border-radius:8px}
+.btn.link{border:0; background:transparent; padding:5px 2px; min-height:28px; color:var(--accent-ink); font-size:11.5px; font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px}
+.btn.link:hover{background:transparent; color:var(--ink)}
+.icon-btn{display:inline-grid; place-items:center; width:32px; height:32px; border:1px solid var(--line); border-radius:50%; background:transparent; cursor:pointer; color:var(--ink-soft); font-size:19px; line-height:1; padding:0; transition:background .15s var(--ease-out), transform .1s}
+.icon-btn:hover{background:rgba(24,38,31,.06)}
+.icon-btn:active{transform:scale(.94)}
+.spinner{width:13px; height:13px; border:1.6px solid rgba(248,243,232,.3); border-top-color:var(--cream); border-radius:50%; display:inline-block; animation:spin .8s linear infinite; flex:0 0 auto}
+.spinner.dark{width:11px; height:11px; border-color:rgba(24,38,31,.16); border-top-color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- app window / canvas --------------------------------------- */
+.app-window{background:var(--surface); border-radius:var(--radius-xl); overflow:hidden; box-shadow:var(--shadow-window)}
+.window-chrome{display:flex; align-items:center; gap:14px; min-height:36px; padding:7px 16px; background:var(--forest); color:rgba(248,243,232,.65); font-size:10.5px; letter-spacing:.03em}
+.win-dots{display:flex; gap:5px}
+.win-dots i{display:block; width:7px; height:7px; border-radius:50%; background:rgba(248,243,232,.25)}
+.win-title{flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.win-status{display:inline-flex; align-items:center; gap:6px; font-size:9.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(248,243,232,.55); white-space:nowrap}
+.canvas-toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; padding:12px 20px; border-bottom:1px solid var(--line-soft); background:#f7f2e8}
+.file-meta{display:flex; align-items:center; gap:10px; min-width:0}
+.file-badge{display:inline-grid; place-items:center; width:34px; height:38px; border:1px solid var(--line); border-radius:5px 8px 8px 5px; background:var(--paper-bright); font-size:8px; font-weight:700; letter-spacing:.05em; color:var(--accent-ink); box-shadow:2px 2px 0 rgba(24,38,31,.06)}
+.file-meta>div{display:flex; flex-direction:column; min-width:0}
+.file-name{font-weight:600; font-size:12.5px; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+.file-sub{font-size:10.5px; color:var(--muted); line-height:1.4}
+.branch-pill{display:inline-flex; align-items:center; gap:9px; margin-left:auto; padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(250,247,239,.6); font-size:10.5px; font-weight:600; color:var(--ink-soft); white-space:nowrap}
+.bp-side{display:inline-flex; align-items:center; gap:6px}
+.bp-dot{width:6px; height:6px; border-radius:50%; background:var(--muted-light)}
+.bp-dot.master{background:#4c6b8a}
+.bp-dot.branch{background:var(--accent)}
+.bp-arrow{color:var(--muted-light); font-size:12px}
+.toolbar-actions{display:flex; gap:7px; flex-wrap:wrap}
+.review-bar{display:flex; align-items:center; gap:20px; padding:12px 20px; border-bottom:1px solid var(--line-soft); background:var(--surface)}
+.review-controls{display:flex; align-items:center; gap:6px; flex:0 0 auto}
+.progress-box{flex:1; min-width:170px}
+.progress-meta{display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:6px; font-size:10.5px; line-height:1.35; color:var(--muted); font-weight:500}
+.progress-meta #progressCount{color:var(--ink-soft); font-weight:600; white-space:nowrap}
+.progress-track{height:4px; background:var(--paper-deep); border-radius:999px; overflow:hidden}
+.progress-fill{height:100%; width:100%; background:var(--accent); transform-origin:0 50%; transform:scaleX(0); transition:transform .55s var(--ease-out); border-radius:inherit}
+.review-counters{display:flex; align-items:center; gap:7px; flex:0 0 auto}
+.counter{display:inline-flex; align-items:baseline; gap:4px; padding:4px 8px; border:1px solid var(--line-soft); border-radius:999px; background:rgba(250,247,239,.55); font-size:10px; color:var(--muted); white-space:nowrap}
+.counter b{font-size:13px; font-weight:600; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums}
+.stale-counter b{color:var(--med)}
+.canvas-body{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr); height:640px}
+.doc-pane{background:#ece5d7; min-width:0; min-height:0; overflow:hidden}
+.doc-scroll{height:100%; overflow:auto; padding:24px 26px 56px; scrollbar-color:rgba(24,38,31,.25) transparent; scrollbar-width:thin}
+.doc-scroll:focus-visible{outline-offset:-4px}
+.doc-paper{position:relative; max-width:630px; margin:0 auto; padding:42px 46px 64px; background:#fffdf8; border:1px solid rgba(24,38,31,.07); border-radius:3px; box-shadow:var(--shadow-paper)}
+.doc-paper[role="button"]{cursor:pointer}
+.doc-paper[role="button"] .doc-head{pointer-events:none}
+.doc-paper[role="button"]:hover,.doc-paper[role="button"]:focus-visible{box-shadow:var(--shadow-paper),0 0 14px var(--accent-soft)}
+.doc-paper[role="button"].dragging{outline:2px dashed var(--accent); outline-offset:-2px; box-shadow:var(--shadow-paper),0 0 22px var(--accent-soft),inset 0 0 22px var(--accent-soft)}
+.doc-head{text-align:center; margin-bottom:30px}
+.draft-stamp{display:inline-block; margin-bottom:15px; padding:3px 9px 2px; border:1px solid var(--accent); border-radius:2px; color:var(--accent-ink); font-size:8px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; transform:rotate(-1.2deg); opacity:.86}
+.doc-title{font-family:var(--display); font-weight:400; font-size:33px; line-height:1.02; letter-spacing:.01em; margin:0 0 8px; text-transform:uppercase}
+.doc-sub{font-family:var(--display); font-style:italic; font-size:15px; line-height:1.35; color:var(--muted); margin:0}
+.doc-rule{width:52px; height:1px; margin:20px auto 0; background:var(--line-strong)}
+.clause{position:relative; padding:0 0 20px 31px; margin:0 0 18px; border-bottom:1px solid var(--line-soft); transition:background .3s var(--ease-out), box-shadow .3s var(--ease-out)}
+.clause:last-of-type{border-bottom:0; margin-bottom:0; padding-bottom:0}
+.clause.is-focused{background:linear-gradient(90deg, rgba(230,184,92,.10), rgba(230,184,92,0) 82%); box-shadow:inset 2px 0 0 var(--accent); border-radius:0 5px 5px 0; padding-top:4px; padding-bottom:20px; margin-top:-4px}
+.clause.is-focused:last-of-type{padding-bottom:8px}
+.clause-title{font-family:var(--display); font-weight:400; font-size:22px; line-height:1.16; letter-spacing:-.005em; margin:0 0 7px; color:var(--ink)}
+.clause-title span{font-family:var(--sans); font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-ink); margin-right:7px; vertical-align:2px}
+.clause p{font-family:var(--display); font-size:18px; line-height:1.58; margin:0 0 5px; color:#1c2c24; text-align:left; text-wrap:pretty}
+.clause p:last-child{margin-bottom:0}
+.doc-marker{position:absolute; left:0; top:24px; width:23px; height:23px; padding:0; border:1px solid var(--line-strong); border-radius:50%; background:var(--paper-bright); color:var(--ink-soft); font-family:var(--sans); font-size:8.5px; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer; transition:transform .16s var(--ease-out), background .16s, color .16s, border-color .16s}
+.doc-marker:hover{transform:scale(1.08); background:var(--cream)}
+.doc-marker.ready{border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft)}
+.doc-marker.accepted{border-color:var(--ok-line); color:var(--ok); background:var(--ok-bg)}
+.doc-marker.stale{border-color:var(--med-line); color:var(--med); background:var(--stale-bg)}
+.clause mark.evidence{padding:1px 1px; color:inherit; background:rgba(230,184,92,.34); border-radius:2px; box-shadow:inset 0 -2px 0 rgba(196,86,47,.45); cursor:text; transition:background .25s var(--ease-out)}
+.clause.is-focused mark.evidence{background:rgba(230,184,92,.68); box-shadow:inset 0 -2px 0 var(--accent)}
+.clause del, .s-card del{color:var(--high); background:rgba(196,86,47,.09); text-decoration:line-through; text-decoration-thickness:1px; border-radius:2px; padding:0 2px}
+.clause ins, .s-card ins{color:var(--ok); background:rgba(35,92,66,.11); text-decoration:none; border-radius:2px; padding:0 2px; box-shadow:inset 0 -1px 0 rgba(35,92,66,.32)}
+.doc-end{margin-top:30px; text-align:center; font-family:var(--display); font-style:italic; font-size:14px; color:var(--muted-light)}
+
+.suggest-pane{display:flex; flex-direction:column; min-width:0; min-height:0; border-left:1px solid var(--line-soft); background:#f8f4eb}
+.suggest-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding:17px 20px 13px; flex:0 0 auto}
+.suggest-head h2{font-family:var(--display); font-weight:400; font-size:27px; line-height:1; letter-spacing:-.012em; margin:0}
+.legend{display:flex; align-items:center; gap:12px; padding-bottom:4px}
+.legend-item{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--muted); white-space:nowrap}
+.dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--muted-light); flex:0 0 auto}
+.dot.high{background:var(--accent)}
+.dot.medium{background:var(--gold)}
+.suggest-list{flex:1; min-height:0; overflow:auto; padding:2px 16px 18px 20px; scrollbar-color:rgba(24,38,31,.22) transparent; scrollbar-width:thin}
+.suggest-foot{flex:0 0 auto; padding:11px 20px 12px; border-top:1px solid var(--line-soft); font-size:10.5px; line-height:1.5; color:var(--muted); display:flex; gap:8px; align-items:flex-start; background:rgba(250,247,239,.5)}
+.foot-dot{display:block; width:5px; height:5px; margin-top:5px; border-radius:50%; background:var(--accent); flex:0 0 auto}
+.suggest-empty{min-height:100%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:22px 8px 50px; max-width:360px}
+.empty-glyph{width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:rgba(250,247,239,.7); margin-bottom:16px; color:var(--accent); font-family:var(--display); font-size:26px; line-height:1}
+.suggest-empty h3{font-family:var(--display); font-weight:400; font-size:28px; line-height:1.05; letter-spacing:-.01em; margin:0 0 9px}
+.suggest-empty p{margin:0 0 16px; font-size:12.5px; line-height:1.65; color:var(--muted)}
+.empty-rule{display:inline-flex; align-items:center; gap:8px; padding-top:11px; border-top:1px solid var(--line); font-size:10.5px; color:var(--ink-soft); font-weight:600}
+.empty-rule span{font-weight:500; color:var(--muted)}
+.s-card{position:relative; background:var(--paper-bright); border:1px solid var(--line); border-radius:var(--radius-lg); padding:15px 15px 13px; margin-bottom:11px; box-shadow:0 8px 24px -22px rgba(24,38,31,.5); animation:cardIn .36s var(--ease-out) both; transition:border-color .2s, box-shadow .2s, background .2s; cursor:default}
+.s-card:hover{border-color:var(--line-strong)}
+.s-card.is-focused{border-color:rgba(196,86,47,.46); box-shadow:0 0 0 1px rgba(196,86,47,.15), 0 12px 28px -24px rgba(24,38,31,.55)}
+.s-card.is-accepted{background:#f7faf5; border-color:var(--ok-line)}
+.s-card.is-accepted .s-num{color:var(--ok)}
+.s-card.is-rejected{background:rgba(248,244,235,.66); border-color:var(--line-soft); box-shadow:none}
+.s-card.is-rejected .s-title, .s-card.is-rejected .s-quote, .s-card.is-rejected .s-why, .s-card.is-rejected .redline{opacity:.62}
+.s-card.is-stale{background:#fbf7eb; border-color:var(--med-line)}
+@keyframes cardIn{from{opacity:0; transform:translateY(10px) scale(.985)} to{opacity:1; transform:none}}
+.s-top{display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-bottom:8px}
+.s-num{font-family:var(--display); font-size:22px; line-height:.8; color:var(--accent-ink); margin-right:2px}
+.sev{display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border-radius:999px; font-size:9px; font-weight:700; letter-spacing:.075em; text-transform:uppercase; white-space:nowrap}
+.sev i{display:block; width:4px; height:4px; border-radius:50%; background:currentColor}
+.sev-tinggi{background:var(--high-bg); color:var(--high)}
+.sev-sedang{background:var(--med-bg); color:var(--med)}
+.s-rule{margin-left:auto; font-size:9.5px; font-weight:600; letter-spacing:.055em; color:var(--muted); white-space:nowrap}
+.s-title{font-family:var(--display); font-weight:400; font-size:23px; line-height:1.04; letter-spacing:-.01em; margin:0 0 8px; text-wrap:balance}
+.s-quote{font-family:var(--display); font-size:14.5px; line-height:1.44; color:var(--ink-soft); margin:0 0 9px; padding:2px 0 2px 11px; border-left:2px solid var(--line-strong); font-style:italic; text-wrap:pretty}
+.s-why{font-size:12px; line-height:1.6; color:var(--ink-soft); margin:0 0 10px; text-wrap:pretty}
+.s-detail{margin:0 0 11px; padding:10px 11px; border:1px dashed var(--line-strong); border-radius:9px; background:rgba(242,238,228,.5); font-size:11.2px; line-height:1.55; color:var(--ink-soft)}
+.s-detail strong{display:block; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
+.s-detail .detail-row + .detail-row{margin-top:7px}
+.redline{margin:0 0 11px; border:1px solid var(--line-soft); border-radius:9px; background:rgba(255,253,248,.6); overflow:hidden; font-size:11.5px; line-height:1.52}
+.rl-line{display:flex; gap:7px; padding:6px 9px; align-items:flex-start}
+.rl-line + .rl-line{border-top:1px solid var(--line-soft)}
+.rl-line .rl-sign{font-family:var(--sans); font-weight:700; font-size:13px; line-height:1.2; flex:0 0 auto; width:10px}
+.rl-minus{color:#7f3220; background:rgba(196,86,47,.055)}
+.rl-minus .rl-sign{color:var(--high)}
+.rl-minus .rl-text{text-decoration:line-through; text-decoration-thickness:1px; text-decoration-color:rgba(164,58,32,.55)}
+.rl-plus{color:#1f5038; background:rgba(35,92,66,.055)}
+.rl-plus .rl-sign{color:var(--ok)}
+.s-actions{display:flex; flex-wrap:wrap; align-items:center; gap:3px 4px; margin-inline:-3px}
+.s-actions .right{margin-left:auto}
+.s-status{display:flex; gap:7px; align-items:flex-start; padding:8px 10px; border-radius:9px; font-size:11.3px; line-height:1.45; margin:0 0 9px; font-weight:500}
+.s-status .st-ico{display:inline-grid; place-items:center; width:15px; height:15px; border-radius:50%; font-size:10px; line-height:1; flex:0 0 auto; color:var(--cream); margin-top:1px}
+.s-status.ok{background:var(--ok-bg); color:var(--ok)}
+.s-status.ok .st-ico{background:var(--ok)}
+.s-status.rejected{background:rgba(24,38,31,.055); color:var(--muted)}
+.s-status.rejected .st-ico{background:var(--muted-light)}
+.s-status.stale{background:var(--stale-bg); color:var(--med)}
+.s-status.stale .st-ico{background:var(--med)}
+.s-status .muted{font-weight:400; color:var(--muted)}
+.conflict{margin:0 0 10px; border:1px solid var(--med-line); border-radius:9px; overflow:hidden; background:rgba(255,252,244,.65)}
+.conflict-row{display:grid; grid-template-columns:92px 1fr; gap:8px; padding:6px 9px; align-items:baseline; font-size:11px; line-height:1.45}
+.conflict-row + .conflict-row{border-top:1px solid rgba(125,91,22,.14)}
+.conflict-row span{font-size:8.5px; font-weight:700; letter-spacing:.105em; text-transform:uppercase; color:var(--med)}
+.conflict-row code{font-family:var(--sans); font-size:11.2px; color:var(--ink-soft); white-space:normal; background:transparent; padding:0}
+.conflict-row.is-us code{color:var(--ok); font-weight:600}
+.edit-box{margin:0 0 10px; padding:10px; border:1px solid var(--line-strong); border-radius:10px; background:rgba(250,247,239,.8)}
+.edit-box label{display:block; margin-bottom:5px; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.edit-box textarea{display:block; width:100%; resize:vertical; min-height:88px; border:1px solid var(--line-strong); border-radius:8px; padding:8px 9px; background:var(--paper-bright); color:var(--ink); font-size:12px; line-height:1.52}
+.edit-box textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
+.edit-box .s-actions{margin-top:8px}
+.alt-note{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--muted); margin-bottom:2px}
+.alt-note::before{content:"↻"; color:var(--accent); font-size:13px; line-height:1}
+.queue-note{display:flex; align-items:flex-start; gap:9px; padding:12px 13px; margin:2px 0 0; border:1px dashed var(--line-strong); border-radius:12px; font-size:11px; line-height:1.55; color:var(--muted); background:rgba(250,247,239,.35)}
+.queue-note .spinner{margin-top:3px}
+
+/* ---------- footer / toast / dialogs ---------------------------------- */
+.site-foot{display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:28px; padding:19px 0 30px; border-top:1px solid var(--line); font-size:10.8px; line-height:1.55; color:var(--muted)}
+.site-foot a{color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px}
+.toast{position:fixed; left:50%; bottom:26px; z-index:100; max-width:min(520px, calc(100% - 32px)); transform:translate(-50%, 16px); opacity:0; pointer-events:none; display:flex; align-items:flex-start; gap:9px; padding:11px 14px; border-radius:11px; background:var(--forest); color:var(--cream); box-shadow:0 18px 40px -18px rgba(12,30,26,.8); font-size:12px; line-height:1.45; transition:opacity .22s var(--ease-out), transform .22s var(--ease-out)}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+.toast::before{content:""; display:block; width:6px; height:6px; border-radius:50%; background:var(--gold); margin-top:5px; flex:0 0 auto}
+dialog{border:0; padding:0; margin:auto; max-width:min(680px, calc(100vw - 28px)); width:100%; background:transparent; color:var(--ink)}
+dialog::backdrop{background:rgba(12,30,26,.55); backdrop-filter:blur(3px)}
+.dialog-card{background:var(--paper-bright); border-radius:20px; padding:25px 26px 22px; box-shadow:0 30px 80px -24px rgba(12,30,26,.6); border:1px solid rgba(24,38,31,.1); max-height:min(82vh, 740px); overflow:auto}
+.dialog-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:8px}
+.dialog-head h2{font-family:var(--display); font-weight:400; font-size:34px; line-height:1.02; letter-spacing:-.014em; margin:0}
+.dialog-lede{font-size:12.5px; line-height:1.63; color:var(--ink-soft); margin:7px 0 16px}
+.dialog-section{padding:12px 0; border-top:1px solid var(--line)}
+.dialog-section h3{font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); margin:0 0 8px}
+.dialog-stats{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
+.stat-pill{display:inline-flex; align-items:baseline; gap:5px; padding:5px 9px; border:1px solid var(--line); border-radius:8px; font-size:10.5px; color:var(--muted); background:rgba(242,238,228,.38)}
+.stat-pill b{font-size:16px; font-weight:600; color:var(--ink); line-height:1; font-variant-numeric:tabular-nums}
+.stat-pill.ok b{color:var(--ok)}
+.stat-pill.bad b{color:var(--high)}
+.stat-pill.warn b{color:var(--med)}
+.export-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:1px}
+.export-item{display:flex; align-items:baseline; gap:8px; padding:6px 0; font-size:11.6px; line-height:1.45; border-bottom:1px solid var(--line-soft)}
+.export-item:last-child{border-bottom:0}
+.export-item .ex-id{font-weight:700; font-size:10px; color:var(--muted); width:32px; flex:0 0 auto; font-variant-numeric:tabular-nums}
+.export-item .ex-title{flex:1; min-width:0; color:var(--ink-soft)}
+.ex-state{font-size:8.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; white-space:nowrap}
+.ex-state.ok{color:var(--ok)} .ex-state.no{color:var(--muted)} .ex-state.wait{color:var(--accent-ink)} .ex-state.stale{color:var(--med)}
+.dialog-note{font-size:10.5px; line-height:1.55; color:var(--muted); margin:10px 0 0}
+.export-file{display:flex; align-items:center; gap:11px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:rgba(242,238,228,.45)}
+.ex-file-badge{display:inline-grid; place-items:center; width:34px; height:38px; border:1px solid var(--line); border-radius:5px 8px 8px 5px; background:var(--paper-bright); font-size:8px; font-weight:700; letter-spacing:.05em; color:var(--accent-ink); flex:0 0 auto}
+.export-file div{display:flex; flex-direction:column; min-width:0}
+.export-file strong{font-size:12px; font-weight:600; line-height:1.4; word-break:break-word}
+.export-file span:not(.ex-file-badge){font-size:10.5px; color:var(--muted); line-height:1.45}
+.log-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0}
+.log-item{display:grid; grid-template-columns:63px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid var(--line-soft); font-size:11.3px; line-height:1.45; color:var(--ink-soft)}
+.log-item:last-child{border-bottom:0}
+.log-time{font-size:10px; color:var(--muted-light); font-variant-numeric:tabular-nums}
+.dialog-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px}
+
+/* ---------- responsive ------------------------------------------------ */
+@media (max-width: 1180px){
+  .canvas-body{grid-template-columns:minmax(0,1fr) minmax(325px,.92fr); height:610px}
+  .branch-pill{margin-left:0}
+  .toolbar-actions{margin-left:auto}
+  .review-bar{gap:14px}
+}
+@media (max-width: 960px){
+  .topbar-inner{flex-wrap:wrap; gap:10px 16px; padding-block:10px}
+  .brand-tag{display:none}
+  .nav{order:3; width:100%; margin-left:0; justify-content:flex-start; overflow:auto; -webkit-overflow-scrolling:touch}
+  .nav button{flex:0 0 auto}
+  .canvas-body{grid-template-columns:1fr; height:auto}
+  .doc-pane{height:520px}
+  .suggest-pane{border-left:0; border-top:1px solid var(--line-soft); min-height:360px}
+  .suggest-list{max-height:560px; min-height:260px}
+  .review-bar{flex-wrap:wrap}
+  .progress-box{flex:1 1 240px}
+  .review-counters{margin-left:auto}
+}
+@media (max-width: 660px){
+  .wrap{width:calc(100% - 24px)}
+  .window-chrome{min-height:33px}
+  .win-title{text-align:left}
+  .win-status{display:none}
+  .canvas-toolbar{padding:12px 14px; gap:10px}
+  .branch-pill{margin-left:0; font-size:9.5px; padding:5px 9px; gap:6px}
+  .toolbar-actions{margin-left:0; width:100%}
+  .toolbar-actions .btn{flex:1}
+  .review-bar{padding:12px 14px}
+  .review-controls{width:100%}
+  .review-controls .btn{flex:1}
+  .review-counters{margin-left:0}
+  .doc-scroll{padding:16px 12px 40px}
+  .doc-paper{padding:30px 24px 45px}
+  .doc-title{font-size:26px}
+  .clause{padding-left:27px}
+  .clause-title{font-size:20px}
+  .clause p{font-size:17px}
+  .doc-marker{width:21px; height:21px; top:22px; font-size:8px}
+  .suggest-head{padding:15px 14px 11px}
+  .suggest-list{padding:2px 12px 16px 14px; max-height:520px}
+  .suggest-foot{padding-inline:14px}
+  .s-card{padding:14px 13px 12px}
+  .s-rule{flex-basis:100%; margin-left:0}
+  .s-title{font-size:22px}
+  .dialog-card{padding:20px 18px 18px}
+  .dialog-head h2{font-size:29px}
+  .conflict-row{grid-template-columns:80px 1fr}
+  .toast{bottom:16px}
+  .site-foot{padding-bottom:20px}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important}
+}
+/* Tambahan untuk data sesi dan revisi */
+#notice{margin:0 18px 8px; max-height:70px; overflow:auto; flex:none}
+.clause.whole{background:var(--med-bg)}
+.revision{padding:12px; background:var(--ok-bg); color:var(--ok); margin-top:10px; border-radius:8px}
+.s-card,.doc-paper,.dialog-card,#notice{overflow-wrap:anywhere}
+#agentEvents code{display:block}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#workspace">Langsung ke review</a>
+
+<header class="topbar">
+  <div class="topbar-inner wrap">
+    <a class="brand" href="#top" aria-label="Thermis — ke atas">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="2" width="17" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h7M8 12h7M8 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="19" r="5" fill="#c4562f"/><path d="M18.8 19.1l1.5 1.5 3-3.1" fill="none" stroke="#f8f3e8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">Thermis</span>
+    </a>
+    <nav class="nav" role="tablist" aria-label="Bagian demo">
+      <button type="button" role="tab" id="tab-canvas" aria-controls="view-canvas" aria-selected="true" data-view="canvas"><span class="tab-idx">01</span> Review Canvas</button>
+    </nav>
+    <div class="top-status"><span class="live-dot"></span> data dummy</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="workspace" id="workspace" aria-label="Review kontrak">
+
+    <!-- ============================ VIEW: CANVAS ============================ -->
+    <section class="view active" id="view-canvas" role="tabpanel" aria-labelledby="tab-canvas">
+      <div class="app-window" aria-label="Thermis Review Canvas">
+        <div class="window-chrome">
+          <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="win-title">Thermis — Review Canvas</div>
+          <div class="win-status" id="modeLabel" hidden><span class="live-dot small"></span> <span id="mode"></span></div>
+        </div>
+
+        <div class="canvas-toolbar">
+          <div class="file-meta">
+            <span class="file-badge" aria-hidden="true">DOCX</span>
+            <div>
+              <span class="file-name" id="fileName" aria-live="polite">Belum ada berkas</span>
+              <span class="file-sub" id="fileSub">.docx · Maks. 10 MB</span>
+            </div>
+          </div>
+          <div class="branch-pill">
+            <span class="bp-side"><i class="bp-dot master"></i> Dokumen asli</span>
+            <span class="bp-arrow" aria-hidden="true">→</span>
+            <span class="bp-side"><i class="bp-dot branch"></i> Draf kerja</span>
+          </div>
+          <div class="toolbar-actions">
+            <input type="file" id="contract" accept=".docx" hidden>
+            <button type="button" class="btn ghost sm" id="pickFile" aria-describedby="fileName fileSub">Pilih berkas</button>
+            <button type="button" class="btn ghost sm" id="btnExport" disabled>Ekspor</button>
+          </div>
+        </div>
+
+        <div class="review-bar">
+          <div class="review-controls">
+            <button type="button" class="btn primary" id="btnRun"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1.5 1.3v9.4L10 6z" fill="currentColor"/></svg><span id="btnRunText">Jalankan review</span></button>
+            <button type="button" class="btn quiet" id="btnReset" hidden>Review ulang</button>
+            <button type="button" class="btn quiet" id="btnLog">Log</button>
+          </div>
+          <div class="progress-box">
+            <div class="progress-meta"><span id="progressLabel" aria-live="polite"></span><span id="progressCount" class="tnum"></span></div>
+            <div class="progress-track" role="progressbar" aria-label="Kemajuan review" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="review-counters" aria-label="Ringkasan status saran">
+            <span class="counter"><b id="countReady">0</b> siap</span>
+            <span class="counter"><b id="countAccepted">0</b> diterima</span>
+            <span class="counter stale-counter"><b id="countStale">0</b> kedaluwarsa</span>
+          </div>
+        </div>
+
+        <div class="canvas-body">
+          <div class="doc-pane" aria-label="Dokumen kontrak">
+            <div class="doc-scroll" id="docScroll" tabindex="0" aria-label="Isi dokumen yang bisa digulir"></div>
+          </div>
+          <aside class="suggest-pane" aria-label="Lapisan saran Thermis">
+            <div class="suggest-head">
+              <div><span class="eyebrow small">Lapisan saran</span><h2>Saran Thermis</h2></div>
+              <div class="legend" aria-hidden="true"><span class="legend-item"><i class="dot high"></i> tinggi</span><span class="legend-item"><i class="dot medium"></i> sedang</span></div>
+            </div>
+            <div id="notice" class="s-status stale" role="status" hidden></div>
+            <div class="suggest-list" id="suggestList"></div>
+            <div class="suggest-foot"><span class="foot-dot"></span><span>Dokumen asli tetap utuh. Revisi ditampilkan di draf kerja.</span></div>
+          </aside>
+        </div>
+      </div>
+      <p class="view-hint"><span class="hint-key">Tip</span> Pilih kartu untuk melihat pasalnya. Buka Log untuk melihat langkah agen dan keputusan.</p>
+    </section>
+  </section>
+</main>
+
+<dialog id="approval" aria-labelledby="approvalTitle">
+  <form class="dialog-card" id="approvalForm">
+    <div class="dialog-head"><h2 id="approvalTitle">Persetujuan</h2></div>
+    <h3 class="eyebrow">Teks lama</h3>
+    <blockquote class="s-quote" id="oldText"></blockquote>
+    <div class="edit-box"><label for="proposal">Usulan revisi</label>
+      <textarea id="proposal" rows="6" required></textarea></div>
+    <div id="editError" class="s-status stale" role="alert" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn primary" id="confirm">Setujui revisi</button>
+      <button type="button" class="btn ghost" id="cancel" data-close-dialog="approval">Batal</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><span class="eyebrow small">Hasil review</span><h2 id="exportTitle">Ekspor</h2></div>
+      <button type="button" class="icon-btn" data-close-dialog="exportDialog" aria-label="Tutup dialog">×</button>
+    </div>
+    <p class="dialog-lede">Memo memuat alasan dan status setiap saran. DOCX memuat draf dengan revisi yang disetujui.</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn primary" data-format="md">Unduh memo (.md)</button>
+      <button type="button" class="btn ghost" data-format="docx">Unduh .docx</button>
+      <button type="button" class="btn ghost" data-close-dialog="exportDialog">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="logDialog" aria-labelledby="logTitle">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div><span class="eyebrow small">Audit sesi</span><h2 id="logTitle">Log review</h2></div>
+      <button type="button" class="icon-btn" data-close-dialog="logDialog" aria-label="Tutup dialog">×</button>
+    </div>
+    <details open>
+      <summary>Jejak agen</summary>
+      <ol class="log-list" id="agentEvents"></ol>
+    </details>
+    <h3>Jejak keputusan</h3>
+    <ul class="log-list" id="logList"></ul>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close-dialog="logDialog">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="./api.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const severity = {high:"Tinggi", medium:"Sedang", low:"Rendah", info:"Informasi"};
+  const sources = {deterministic:"Cek aturan", hybrid:"Perlu cek manual", llm:"Analisis AI"};
+  const wibTime = new Intl.DateTimeFormat("id-ID", {
+    timeZone:"Asia/Jakarta", dateStyle:"medium", timeStyle:"medium"
+  });
+  const modes = {local:"Diproses lokal", api_redacted:"Dikirim ke API setelah disamarkan"};
+  const applied = s => ["accepted","edited"].includes(s.status);
+  const heading = c => c.heading || c.clause_id;
+  let phase = "empty", session, selected, changing, approval, busy = false;
+  const clauses = [], suggestions = [], audit = [];
+  const file = $("contract");
+  let selectedFile;
+  $("pickFile").onclick = () => file.click();
+  const modal = $("approval");
+  const active = () => ["running","done"].includes(phase) && session;
+
+  const runLabel = $("btnRun").innerHTML;
+  function controls() {
+    const running = phase === "running";
+    const count = suggestions.length;
+    file.disabled = running || busy;
+    $("pickFile").disabled = file.disabled;
+    $("fileName").textContent = selectedFile?.name || "Belum ada berkas";
+    const done = phase === "done";
+    const stale = phase === "stale";
+    $("fileSub").textContent = session && !stale ? session.total_clauses + " pasal" : ".docx · Maks. 10 MB";
+    $("modeLabel").hidden = !session || stale;
+    $("btnRun").disabled = running || busy || done || !selectedFile;
+    $("btnRun").innerHTML = running ? '<span class="spinner" aria-hidden="true"></span><span>Review berjalan…</span>' :
+      done ? '<span aria-hidden="true">✓</span><span>Review selesai</span>' : runLabel;
+    $("btnReset").hidden = !done;
+    $("btnReset").disabled = busy;
+    $("btnLog").disabled = !audit.length && !$("agentEvents").childElementCount;
+    $("countStale").textContent = stale ? count : 0;
+    $("btnExport").disabled = busy || phase !== "done";
+    $("countReady").textContent = stale ? 0 : suggestions.filter(s => s.status === "pending").length;
+    $("countAccepted").textContent = stale ? 0 : suggestions.filter(applied).length;
+    $("progressLabel").textContent = {
+      empty:selectedFile ? "Siap untuk ditinjau" : "Pilih kontrak .docx", stale:"Berkas diganti · jalankan review baru", running:"Menganalisis dokumen…", done:"Review selesai", error:"Review terhenti"
+    }[phase];
+    $("progressCount").textContent = stale ? "" : clauses.length + (session ? " / " + session.total_clauses : "") + " pasal · " + count + " saran";
+    const total = session?.total_clauses || 1;
+    $("progressBar").setAttribute("aria-valuemax", total);
+    $("progressBar").setAttribute("aria-valuenow", stale ? 0 : clauses.length);
+    $("progressFill").style.transform = "scaleX(" + (stale ? 0 : phase === "done" ? 1 : clauses.length / total) + ")";
+    document.querySelectorAll("[data-action]").forEach(b => b.disabled = busy || !active());
+    document.querySelectorAll("[data-format], #cancel").forEach(b => b.disabled = busy);
+    $("confirm").disabled = busy || !active();
+  }
+
+  function clauseMarkup(c) {
+    const focus = suggestions.find(s => s.id === selected);
+    const related = suggestions.filter(s => s.clause_id === c.clause_id);
+    const focused = focus?.clause_id === c.clause_id;
+    let whole = false;
+    const changes = [];
+    let revisions = "";
+    // Resolve overlaps in decision order, always against the original clause.
+    const accepted = related.filter(applied).sort((a,b) => a.appliedOrder - b.appliedOrder);
+    for (const s of accepted) {
+      const range = originalSentence(c.text, s.quote);
+      const replacement = esc(s.status === "edited" ? s.final_text : s.proposed_text).replaceAll("\n","<br>");
+      if (!range || changes.some(r => r.start < range.end && range.start < r.end)) {
+        revisions += `<div class="revision"><strong>Revisi ${esc(s.rule_id)}</strong><p>${replacement}</p></div>`;
+      } else {
+        changes.push({...range, html:`<del>${esc(range.text).replaceAll("\n","<br>")}</del><ins>${replacement}</ins>`});
+      }
+    }
+    for (const s of related) {
+      if (s.status !== "pending" || (phase !== "done" && s !== focus)) continue;
+      const range = originalSentence(c.text, s.quote);
+      if (!range) {
+        whole = true;
+        continue;
+      }
+      if (changes.some(r => r.start < range.end && range.start < r.end)) continue;
+      changes.push({...range, html:`<mark class="evidence" data-start="${range.start}">${esc(range.text).replaceAll("\n","<br>")}</mark>`});
+    }
+    let text = "", cursor = 0;
+    for (const change of changes.sort((a,b) => a.start - b.start)) {
+      text += esc(c.text.slice(cursor, change.start)) + change.html;
+      cursor = change.end;
+    }
+    text += esc(c.text.slice(cursor));
+    const markers = phase === "stale" ? [] : related.filter(s => applied(s) || s.status === "pending");
+    const parts = heading(c).match(/^(Pasal\s+\S+?)\s*[-–—:]\s*(.+)$/i);
+    const title = parts ? `<span>${esc(parts[1])}</span> ${esc(parts[2])}` : esc(heading(c));
+    return `<section id="clause-${esc(c.clause_id)}" class="clause${focused ? " is-focused" : ""}${whole ? " whole" : ""}">
+      ${markers.map((marker, index) => {
+        const number = String(suggestions.indexOf(marker)+1).padStart(2,"0");
+        return `<button class="doc-marker ${applied(marker) ? "accepted" : "ready"}" style="margin-top:${index * 28}px" aria-label="Lihat saran ${number}" data-marker="${esc(marker.id)}">${number}</button>`;
+      }).join("")}
+      <h3 class="clause-title">${title}</h3><p>${text.replaceAll("\n","</p><p>")}</p>${revisions}</section>`;
+  }
+
+  function renderDoc() {
+    const doc = $("docScroll");
+    const top = doc.scrollTop;
+    const content = clauses.map(clauseMarkup).join("");
+    const opening = clauses.find(c => /^PEMBUKAAN\b/i.test(c.heading));
+    const title = opening?.text.trim().split(/\r?\n/)[0] || (session?.filename || selectedFile?.name)?.replace(/\.docx$/i,"");
+    doc.innerHTML = `<div class="doc-paper" id="docPaper"><header class="doc-head">
+      <div class="draft-stamp">Draf · untuk tinjauan</div>
+      <h2 class="doc-title">${esc(title || "Pilih berkas")}</h2>
+      <p class="doc-sub">${esc(session?.filename || (selectedFile ? "Kontrak .docx · Maks. 10 MB" : "Klik atau tarik kontrak .docx ke sini · Maks. 10 MB"))}</p>
+      <div class="doc-rule"></div></header>${content}
+      ${phase === "done" ? '<div class="doc-end">— Akhir dokumen —</div>' : ""}</div>`;
+    if (!selectedFile && !session) enableUpload($("docPaper"));
+    doc.scrollTop = top;
+  }
+
+  const sentences = new Intl.Segmenter("id", {granularity:"sentence"});
+  function originalSentence(text, quote) {
+    const start = quote && !/(?:\.\.\.|…)\s*$/.test(quote) ? text.indexOf(quote) : -1;
+    if (start < 0) return null;
+    // Mask abbreviation periods without shifting offsets in the original text.
+    const segmentationText = text.replace(/\b(?:PT|No|Rp|Jl|Tbk)\./gi, abbreviation => abbreviation.slice(0, -1) + ",");
+    const parts = sentences.segment(segmentationText);
+    const first = parts.containing(start);
+    const last = parts.containing(start + quote.length - 1);
+    const raw = text.slice(first.index, last.index + last.segment.length);
+    const offset = first.index + raw.length - raw.trimStart().length;
+    const sentence = raw.trim();
+    return {start:offset, end:offset + sentence.length, text:sentence};
+  }
+
+  const replies = new Map();
+  function card(s, i) {
+    const label = severity[s.severity] || "Informasi";
+    const missingClause = s.source === "missing_clause";
+    const clause = clauses.find(c => c.clause_id === s.clause_id);
+    const title = s.title?.trim() || (clause ? heading(clause) : s.clause_id);
+    const topic = s.topic?.trim() || sources[s.source] || s.source;
+    const edit = changing === s.id;
+    const stale = phase === "stale";
+    const decided = s.status !== "pending";
+    const original = originalSentence(clause?.text || "", s.quote)?.text;
+    const manual = s.uncertain || s.source === "hybrid";
+    const reason = manual ? s.reason.replace(/^Perlu cek manual\s*[:.-]?\s*/i, "") : s.reason;
+    const reply = replies.get(s.id);
+    return `<article class="s-card${selected === s.id ? " is-focused" : ""}${stale ? " is-stale" : applied(s) ? " is-accepted" : s.status === "rejected" ? " is-rejected" : ""}" data-suggestion="${esc(s.id)}" tabindex="0">
+      <div class="s-top"><span class="s-num">${String(i+1).padStart(2,"0")}</span><span class="sev sev-${label.toLowerCase()}"><i aria-hidden="true"></i>${label}</span>
+        <span class="s-rule">${esc(s.rule_id)} · ${esc(topic)}</span></div>
+      <h3 class="s-title">${esc(title)}</h3>
+      ${manual && topic !== sources.hybrid ? '<div class="s-status stale">Perlu cek manual</div>' : ""}
+      ${missingClause ? '<p class="s-why">Klausul belum ada di kontrak</p>' : `<blockquote class="s-quote">${esc(s.quote)}</blockquote>`}
+      <p class="s-why">${esc(reason)}</p>
+      ${stale ? '<div class="s-status stale"><span class="st-ico" aria-hidden="true">!</span>Kedaluwarsa · Berkas telah diganti.</div>' :
+        applied(s) ? `<div class="s-status ok"><span class="st-ico" aria-hidden="true">✓</span><span>${missingClause
+          ? 'Dicatat · belum disisipkan ke dokumen'
+          : 'Diterapkan di draf kerja <span class="muted">· Dokumen asli tidak berubah</span>'}</span></div>` :
+        decided ? '<div class="s-status rejected">Ditolak</div>' : ""}
+      <div class="redline" aria-label="Usulan revisi">
+        ${original ? `<div class="rl-line rl-minus"><span class="rl-sign">−</span><span class="rl-text">${esc(original)}</span></div>` : ""}
+        <div class="rl-line rl-plus"><span class="rl-sign">+</span><span class="rl-text">${esc(s.status === "edited" ? s.final_text : s.proposed_text)}</span></div>
+      </div>
+      ${reply ? `<div class="s-detail"><div class="detail-row">${esc(reply.answer)}</div>
+        ${reply.revised_text ? `<div class="detail-row"><strong>Alternatif · tinjau lewat Edit</strong>${esc(reply.revised_text)}</div>` : ""}</div>` : ""}
+      <div class="s-actions">${decided && !edit ? '<button class="btn ghost sm" data-action="change">Ubah keputusan</button><button class="btn ghost sm" data-action="undo">Urungkan</button>' :
+        `<button class="btn primary sm" data-action="accept">Terima</button>
+        <button class="btn ghost sm" data-action="edit">Edit</button>
+        ${missingClause ? "" : `<button class="btn quiet sm" data-action="alternative">Minta alternatif</button>
+        <button class="btn quiet sm" data-action="why">Mengapa?</button>`}
+        <button class="btn quiet sm danger right" data-action="reject">Tolak</button>
+        ${edit ? '<button class="btn quiet sm" data-action="cancel">Batal</button>' : ""}`}</div></article>`;
+  }
+
+  function renderCards() {
+    const list = $("suggestList");
+    const top = list.scrollTop;
+    const empty = {stale:"Berkas diganti", empty:"Lapisan saran siap.", running:"Menunggu saran…", done:"Tidak ada saran", error:"Review terhenti"};
+    list.innerHTML = suggestions.map(card).join("") || `<div class="suggest-empty"><div class="empty-glyph" aria-hidden="true">T</div><h3>${empty[phase]}</h3>
+      ${phase === "empty" ? '<p>Pilih berkas .docx lalu tekan “Jalankan review”. Kartu muncul satu per satu per pasal.</p>' : ""}</div>`;
+    list.scrollTop = top;
+    controls();
+  }
+
+  function receive({type, data}) {
+    switch (type) {
+      case "agent_step":
+        $("agentEvents").insertAdjacentHTML("beforeend", `<li class="log-item"><strong>${esc(data.step)} · ${esc(data.tool_name)}</strong>
+          <div>${esc(data.status)} · ${wibTime.format(new Date(data.timestamp))} WIB<code>Input: ${esc(data.input_summary)}</code><code>Output: ${esc(data.output_summary)}</code></div></li>`);
+        $("btnLog").disabled = false;
+        return;
+      case "session":
+        session = data;
+        $("mode").textContent = modes[data.mode] || "";
+        renderDoc();
+        break;
+      case "clause":
+        clauses.push(data);
+        if (/^PEMBUKAAN\b/i.test(data.heading) || (clauses.length > 1 && clauses.at(-2).order > data.order)) {
+          clauses.sort((a,b) => a.order - b.order);
+          renderDoc();
+        } else {
+          $("docScroll").firstElementChild.insertAdjacentHTML("beforeend", clauseMarkup(data));
+        }
+        break;
+      case "suggestion":
+        suggestions.push(data);
+        if (suggestions.length === 1) $("suggestList").replaceChildren();
+        $("suggestList").insertAdjacentHTML("beforeend", card(data, suggestions.length-1));
+        const clause = clauses.find(c => c.clause_id === data.clause_id);
+        if (clause) $("clause-" + data.clause_id).outerHTML = clauseMarkup(clause);
+        break;
+      case "done":
+        if (!session || session.session_id !== data.session_id || data.total_clauses !== clauses.length ||
+            data.total_suggestions !== suggestions.length) throw new Error("Review tidak lengkap. Unggah ulang dokumen.");
+        phase = "done";
+        renderDoc();
+        if (!suggestions.length) renderCards();
+        break;
+    }
+    controls();
+  }
+
+  function message(text = "") {
+    $("notice").textContent = text;
+    $("notice").hidden = !text;
+  }
+
+  function fail(error, savingEdit = false) {
+    if (error.expired) phase = "error";
+    if (modal.open && approval.action === "edit") {
+      $("editError").textContent = (savingEdit ? "Gagal menyimpan edit. " : "") + error.message;
+      $("editError").hidden = false;
+    } else {
+      modal.close();
+    }
+    if (!savingEdit || error.expired) message(error.message);
+    controls();
+  }
+
+  function enableUpload(card) {
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Pilih berkas");
+    card.setAttribute("aria-describedby", "uploadHint");
+    card.tabIndex = 0;
+    card.onclick = () => file.click();
+    card.onkeydown = event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat) card.click();
+    };
+    const hint = card.querySelector(".doc-sub");
+    hint.id = "uploadHint";
+    const original = hint.textContent;
+    function dragging(active) {
+      card.classList.toggle("dragging", active);
+      hint.textContent = active ? "Lepaskan berkas di sini" : original;
+    }
+    card.ondragenter = card.ondragover = event => {
+      if (!event.dataTransfer.types.includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      if (!card.classList.contains("dragging")) dragging(true);
+    };
+    card.ondragleave = () => dragging(false);
+    card.ondrop = event => {
+      event.preventDefault();
+      dragging(false);
+      selectFile(event.dataTransfer.files);
+    };
+  }
+
+  for (const type of ["dragover", "drop"]) {
+    window.addEventListener(type, event => {
+      if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+    });
+  }
+
+  file.onchange = () => {
+    selectFile(file.files);
+    file.value = ""; // Allow choosing the same file again.
+  };
+
+  function selectFile(files) {
+    if (!files.length || file.disabled) return;
+    const f = files[0];
+    if (files.length !== 1 || !/\.docx$/i.test(f.name) || !f.size || f.size > 10 * 1024 * 1024) {
+      message("Pilih satu berkas .docx yang tidak kosong dan maksimal 10 MB.");
+      return;
+    }
+    selectedFile = f;
+    if (session && (phase === "done" || phase === "stale")) {
+      phase = "stale";
+      selected = changing = null;
+      replies.clear();
+      renderDoc();
+      renderCards();
+      message("Kartu dari " + session.filename + " sudah kedaluwarsa.");
+    } else {
+      reset("empty");
+    }
+  }
+
+  function reset(nextPhase) {
+    phase = nextPhase;
+    session = selected = changing = null;
+    clauses.length = suggestions.length = audit.length = 0;
+    replies.clear();
+    $("mode").textContent = "";
+    $("agentEvents").replaceChildren();
+    $("logList").replaceChildren();
+    message();
+    renderDoc();
+    renderCards();
+  }
+
+  $("btnReset").onclick = $("btnRun").onclick = async () => {
+    if (!selectedFile || busy || phase === "running") return;
+    reset("running");
+    try {
+      await api.review(selectedFile, receive);
+    } catch (error) {
+      phase = "error";
+      fail(error);
+      renderCards();
+    }
+  };
+
+  function focusCard(id, fromDoc) {
+    if (phase === "stale") return;
+    selected = id;
+    const cards = document.querySelectorAll("[data-suggestion]");
+    for (const el of cards) el.classList.toggle("is-focused", el.dataset.suggestion === id);
+    renderDoc();
+    const s = suggestions.find(item => item.id === id);
+    const clause = clauses.find(c => c.clause_id === s.clause_id);
+    const range = originalSentence(clause?.text || "", s.quote);
+    const target = fromDoc ? document.querySelector(".s-card.is-focused") :
+      document.querySelector(`.clause.is-focused mark[data-start="${range?.start}"]`) || document.querySelector(".clause.is-focused");
+    target?.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+
+  $("docScroll").onclick = event => {
+    const marker = event.target.closest("[data-marker]");
+    if (marker) focusCard(marker.dataset.marker, true);
+  };
+  $("suggestList").onkeydown = event => {
+    if (event.key === "Enter" && event.target.dataset.suggestion) focusCard(event.target.dataset.suggestion);
+  };
+  $("suggestList").onclick = event => {
+    const el = event.target.closest("[data-suggestion]");
+    if (!el || busy || phase === "stale") return;
+    const s = suggestions.find(item => item.id === el.dataset.suggestion);
+    focusCard(s.id);
+    const action = event.target.closest("button")?.dataset.action;
+    if (!action || !active()) return;
+    if (action === "change" || action === "cancel") {
+      changing = action === "change" ? s.id : null;
+      renderCards();
+    } else if (action === "why" || action === "alternative") {
+      ask(s, action);
+    } else if (action === "reject" || action === "undo") {
+      decide(s, action, null);
+    } else {
+      approval = {s, action};
+      $("approvalTitle").textContent = (action === "edit" ? "Edit" : "Terima") + " · " + s.rule_id;
+      $("oldText").textContent = s.quote || clauses.find(c => c.clause_id === s.clause_id)?.text;
+      $("proposal").readOnly = action !== "edit";
+      $("proposal").value = action === "edit" ? replies.get(s.id)?.revised_text || s.final_text || s.proposed_text : s.proposed_text;
+      $("proposal").setCustomValidity("");
+      $("editError").hidden = true;
+      modal.showModal();
+    }
+  };
+
+  async function ask(s, action) {
+    const question = action === "why"
+      ? `Mengapa pasal ini perlu ditinjau? Jelaskan alasan saran berikut: ${s.reason}`
+      : `Berikan redaksi alternatif di revised_text untuk usulan berikut: ${s.proposed_text}`;
+    busy = true;
+    controls();
+    message("Menunggu jawaban model…");
+    try {
+      const reply = await api.ask(session.session_id, s, question);
+      if (!reply.answer && !reply.revised_text) throw new Error("Model tidak memberikan jawaban.");
+      replies.set(s.id, {answer:reply.answer || "", revised_text:reply.revised_text?.trim()});
+      message();
+      renderCards();
+    } catch (error) {
+      fail(error);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
+  $("proposal").oninput = () => $("proposal").setCustomValidity("");
+  $("approvalForm").onsubmit = event => {
+    event.preventDefault();
+    const {s, action} = approval;
+    const text = $("proposal").value.trim();
+    if (action === "edit" && !text) {
+      $("proposal").setCustomValidity("Isi teks revisi.");
+      $("proposal").reportValidity();
+      return;
+    }
+    decide(s, action, action === "edit" ? text : null);
+  };
+  modal.oncancel = e => { if (busy) e.preventDefault(); };
+
+  async function decide(s, action, text) {
+    if (busy || !active()) return;
+    busy = true;
+    $("editError").hidden = true;
+    message();
+    controls();
+    try {
+      const {suggestion, audit_entry: entry} = await api.decide(session.session_id, s.id, action, text);
+      if (suggestion?.id !== s.id || !entry) throw new Error("Respons keputusan tidak lengkap. Periksa sesi.");
+      if (!applied(s) && applied(suggestion)) s.appliedOrder = audit.length;
+      Object.assign(s, suggestion);
+      if (action === "undo") {
+        delete s.final_text;
+        delete s.appliedOrder;
+      }
+      replies.delete(s.id);
+      changing = null;
+      audit.push(entry);
+      $("logList").insertAdjacentHTML("afterbegin", `<li class="log-item"><strong>${esc(entry.rule_id)}</strong><span>
+        ${esc(entry.action)} · ${esc(entry.actor)} · ${wibTime.format(new Date(entry.timestamp))} WIB<br>${esc(entry.suggestion_id)} · ${esc(entry.id)}</span></li>`);
+      modal.close();
+      renderDoc();
+      renderCards();
+      document.querySelector(".clause.is-focused")?.scrollIntoView({block:"nearest"});
+    } catch (error) {
+      fail(error, action === "edit");
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
+  $("btnLog").onclick = () => {
+    $("agentEvents").parentElement.open = !audit.length;
+    $("logDialog").showModal();
+  };
+  $("btnExport").onclick = () => $("exportDialog").showModal();
+  for (const button of document.querySelectorAll("[data-close-dialog]")) {
+    button.onclick = () => button.closest("dialog").close();
+  }
+  for (const button of document.querySelectorAll("[data-format]")) {
+    button.onclick = async () => {
+      if (busy || phase !== "done") return;
+      busy = true;
+      controls();
+      message();
+      try {
+        const format = button.dataset.format;
+        const blob = await api.download(session.session_id, format);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "Thermis_" + session.filename.replace(/\.docx$/i,"") + "." + format;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      } catch (error) {
+        fail(error);
+      } finally {
+        $("exportDialog").close();
+        busy = false;
+        controls();
+      }
+    };
+  }
+
+  renderDoc();
+  renderCards();
+})();
+</script>
+</body>
+</html>
